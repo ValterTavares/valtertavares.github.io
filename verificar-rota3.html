@@ -65,11 +65,11 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 .spk{width:22px;height:22px;border-radius:50%;background:#3b6fd8;color:#fff;border:2px solid #fff;font:600 11px/18px Barlow;text-align:center}
 .spk.dst{width:34px;height:20px;border-radius:10px;background:#5b6168;font:600 12px/16px Barlow}
 .spk.late{background:var(--warn);color:#1a1300}
-@media (min-width:900px){#sl{max-height:30vh}}
+@media (min-width:900px){#sp{max-height:none}#sl{max-height:calc(100dvh - 430px);min-height:150px}}
 </style>
 </head>
 <body>
-<div class="bar"><b>Rota 3 · curvas <small style="color:#9aa0a6;font:600 11px Barlow">v7</small></b>
+<div class="bar"><b>Rota 3 · curvas <small style="color:#9aa0a6;font:600 11px Barlow">v8</small></b>
 <button id="simb" class="sbtn" hidden>▶ Simular</button><button id="rot">Norte ↑</button><button id="sat">Mapa</button><button id="copy">Copiar resumo</button><button id="reset">Reiniciar</button></div>
 <div id="map" style="position:relative"><div id="mov" style="display:none;position:absolute;left:8px;right:8px;bottom:26px;z-index:950;gap:8px;grid-template-columns:1fr 1fr 1fr"><button id="sprv" title="Nota anterior">◀ nota</button><button id="sp1" title="Pausa / continuar">⏸</button><button id="snxt" title="Nota seguinte">nota ▶</button></div><div id="north" title="Norte" style="position:absolute;right:10px;top:10px;z-index:900;width:34px;height:34px;border-radius:50%;background:rgba(11,12,13,.8);color:#fff;font:800 14px/34px Barlow;text-align:center;pointer-events:none">N<span style="position:absolute;left:50%;top:-2px;transform:translateX(-50%);color:#ff4b3e;font-size:12px">▲</span></div></div>
 <section class="pan">
