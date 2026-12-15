@@ -19,7 +19,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outlin
 .bar b{flex:1 0 auto;font:800 20px 'Barlow Condensed',sans-serif;letter-spacing:.01em;white-space:nowrap}
 .bar button{padding:4px 8px}
 .bar button{min-height:38px;font-size:14px;padding:4px 10px}
-#map{background:#111;min-height:36vh}
+#map{background:#111;min-height:0}
 .pan{padding:10px 12px 12px;border-top:2px solid var(--line)}
 .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .lab{font:800 56px/1 'Barlow Condensed',sans-serif}
@@ -47,17 +47,18 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .sbtn{background:#1b2a4a;border-color:#3b6fd8}
-#sp{display:none}
-#sp .sn{font:800 32px/1.05 'Barlow Condensed',sans-serif;min-height:2.1em;color:var(--ink)}
+#sp{display:none;overflow:auto;max-height:46vh}#sp details{margin-top:4px;color:var(--mut);font-size:14px}#sp summary{cursor:pointer;padding:4px 0}
+#sp .sn{font:800 30px/1.05 'Barlow Condensed',sans-serif;min-height:2.1em;color:var(--ink)}
 #sp .sn.off{color:var(--mut)}
 #sp .cad{color:var(--mut);font-size:15px;min-height:1.4em}
 #sp .kpi{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:4px 0}
 #sp .kpi b{font:800 34px 'Barlow Condensed',sans-serif}
-#sp .ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}#sp .ctl button{padding:4px 6px}
+#sp .ctl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 6px}#sp .ctl button{padding:4px 6px}
+#mov button{min-height:52px;font-size:18px;background:rgba(11,12,13,.88);border-color:#3b6fd8}
 #sp .ctl button.on{background:#3b6fd8;border-color:#3b6fd8}
 #sp input[type=range]{width:100%;margin:8px 0 2px}
 #sp label{color:var(--mut);font-size:14px;display:flex;gap:8px;align-items:center}
-#sl{max-height:11vh;overflow:auto;margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+#sl{max-height:13vh;overflow:auto;margin:8px 0 0;padding:0;list-style:none;font-size:14px}
 #sl li{padding:4px 6px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--mut)}
 #sl li.cur{background:#1b2a4a;color:var(--ink)}#sl li.late b{color:var(--warn)}#sl li.lost b{color:var(--acc)}
 .car{width:28px;height:28px;color:#3b9bff;font-size:26px;line-height:28px;text-align:center;text-shadow:0 0 4px #000}
@@ -68,9 +69,9 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 </style>
 </head>
 <body>
-<div class="bar"><b>Rota 3 · curvas</b>
+<div class="bar"><b>Rota 3 · curvas <small style="color:#9aa0a6;font:600 11px Barlow">v6</small></b>
 <button id="simb" class="sbtn" hidden>▶ Simular</button><button id="rot">Norte ↑</button><button id="sat">Mapa</button><button id="copy">Copiar resumo</button><button id="reset">Reiniciar</button></div>
-<div id="map" style="position:relative"><div id="north" title="Norte" style="position:absolute;right:10px;top:10px;z-index:900;width:34px;height:34px;border-radius:50%;background:rgba(11,12,13,.8);color:#fff;font:800 14px/34px Barlow;text-align:center;pointer-events:none">N<span style="position:absolute;left:50%;top:-2px;transform:translateX(-50%);color:#ff4b3e;font-size:12px">▲</span></div></div>
+<div id="map" style="position:relative"><div id="mov" style="display:none;position:absolute;left:8px;right:8px;bottom:26px;z-index:950;gap:8px;grid-template-columns:1fr 1fr 1fr"><button id="sprv" title="Nota anterior">◀ nota</button><button id="sp1" title="Pausa / continuar">⏸</button><button id="snxt" title="Nota seguinte">nota ▶</button></div><div id="north" title="Norte" style="position:absolute;right:10px;top:10px;z-index:900;width:34px;height:34px;border-radius:50%;background:rgba(11,12,13,.8);color:#fff;font:800 14px/34px Barlow;text-align:center;pointer-events:none">N<span style="position:absolute;left:50%;top:-2px;transform:translateX(-50%);color:#ff4b3e;font-size:12px">▲</span></div></div>
 <section class="pan">
  <div class="top"><span class="lab" id="lab">—</span><span class="mods" id="mods"></span><span class="where" id="where"></span></div>
  <div class="ctx" id="ctx"></div>
@@ -79,12 +80,15 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
  <div class="prog" id="prog"></div>
 </section>
 <section class="pan" id="sp">
+ <div class="ctl"><button id="sr" title="Início">⏮ início</button><button class="x1 on">1×</button><button class="x2">2×</button><button class="x4">4×</button><button id="sx">Sair</button></div>
  <div class="sn off" id="sn">—</div><div class="cad" id="scad"></div>
  <div class="kpi"><span><b id="sv">0</b> km/h</span><span>km <b id="skm">0,00</b></span><span id="snx" style="color:var(--mut)"></span></div>
- <div class="ctl"><button id="sprv" title="Nota anterior">◀ nota</button><button id="snxt" title="Nota seguinte">nota ▶</button><button id="sr" title="Início">⏮</button><button id="sp1" title="Pausa / continuar">⏸</button><button class="x1 on">1×</button><button class="x2">2×</button><button class="x4">4×</button><button id="sx">Sair</button></div>
  <input type="range" id="sscr" min="0" max="1000" value="0" aria-label="Posição no percurso">
- <label>Antecedência <input type="range" id="slead" min="2" max="8" step="0.5" value="3.5" style="flex:1"><output id="sleado">3,5 s</output></label>
+ <details id="sset"><summary>⚙ Ajustes (acaba antes de travar, velocidade da voz, ouvir)</summary>
+ <label>Acaba antes de travar <input type="range" id="smar" min="0" max="5" step="0.5" value="2" style="flex:1"><output id="smaro">2,0 s</output></label>
+ <label>Velocidade da voz <input type="range" id="spac" min="0.8" max="1.8" step="0.1" value="1.4" style="flex:1"><output id="spaco">1,4×</output></label>
  <label><input type="checkbox" id="svoz"> Ouvir a voz (só a 1×)</label>
+ </details>
  <ul id="sl"></ul>
 </section>
 <div id="toast"></div>
@@ -171,21 +175,22 @@ const sOfT=t=>{if(t<=0)return 0;if(t>=TT[N-1])return TOT;let a=0,b=N-1;while(b-a
 const ptw=t=>{const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezasseis','dezassete','dezoito','dezanove'],Tn=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],H=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
  const w=n=>{if(n<20)return U[n];if(n<100)return Tn[Math.floor(n/10)]+(n%10?' e '+U[n%10]:'');if(n===100)return 'cem';if(n<1000)return H[Math.floor(n/100)]+(n%100?' e '+w(n%100):'');return String(n)};
  return String(t).replace(/\b\d{1,3}\b/g,m=>w(+m))};
-const dur=txt=>0.075*txt.replace(/\s*\|\s*/g,' ').length+(/\|/.test(txt)?0.35:0)+0.25;
-let EV=[],lead=3.5;
+let RATE=1.4;const dur=txt=>0.075*ptw(txt).replace(/\s*\|\s*/g,' ').length/RATE+(/\|/.test(txt)?0.3:0)+0.2;
+let EV=[],MAR=2;
+// where the car starts to brake before an entry (from the simulated speed profile)
+const bsOf=s=>{let p=s;while(p>s-300&&vAt(p-2)>=vAt(p)+0.05)p-=2;return s-p<6?s:p};
 function schedule(){EV=[];let it=0,tfree=0;
- while(it<SI.length){const f=SI[it],tn=T(f.s)-lead;let t0,pre='';
-  if(f.dist>0&&f.xs!=null){const td=Math.max(tfree,T(f.xs)),dd=dur(String(f.dist));
-   if(td+dd<tn-.15){EV.push({dist:true,items:[f],txt:String(f.dist),t0:td,t1:td+dd,s0:sOfT(td),s1:sOfT(td+dd),ent:f.s});tfree=td+dd;t0=Math.max(tfree,tn)}
-   else{t0=td;pre=f.dist+', '}}
-  else t0=Math.max(tfree,tn);
-  const s0=sOfT(t0);
-  if(f.s<s0-5){EV.push({lost:true,items:[f],s0:f.s,s1:f.s,t0:T(f.s),t1:T(f.s),txt:f.say,ent:f.s});it++;continue}
-  let txt=pre+f.say;const used=[f];it++;
+ while(it<SI.length){const f=SI[it];
+  const pre=f.dist>0?f.dist+', ':'';let txt=pre+f.say;const used=[f];it++;
   while(it<SI.length&&used.length<3&&/^para /.test(SI[it].say)&&!/\|/.test(txt)){txt+=' '+SI[it].say;used.push(SI[it]);it++}
-  if(it<SI.length&&!/^para /.test(SI[it].say)&&!SI[it].dist&&T(SI[it].s)-t0<=lead+1.8){txt+=' | '+SI[it].say;used.push(SI[it]);it++}
-  const t1=t0+dur(txt);tfree=t1;
-  EV.push({items:used,txt,t0,t1,s0,s1:sOfT(t1),ent:f.s,late:sOfT(t1)>f.s+1})}
+  const bs=bsOf(f.s),d=dur(txt);
+  let t0=T(bs)-MAR-d;                       // ends MAR seconds before braking starts
+  // never earlier than the middle of the previous curve; never over the previous call
+  const prev=SI[SI.indexOf(f)-1],tmin=prev&&f.xs!=null?T((prev.s+f.xs)/2):0;
+  t0=Math.max(t0,tmin,tfree+.15);
+  const t1=t0+d,s0=sOfT(t0),s1=sOfT(t1);tfree=t1;
+  if(f.s<s0-5){EV.push({lost:true,items:used,s0:f.s,s1:f.s,t0:T(f.s),t1:T(f.s),txt,ent:f.s,bs});continue}
+  EV.push({items:used,txt,t0,t1,s0,s1,ent:f.s,bs,late:s1>bs+1,over:s1>f.s+1})}
  }
 let on=false,playing=false,mult=1,tsim=0,raf=0,last=0,layer=null,carM=null,bAvg=0,lastArr=0,evCur=-1,spoken=-1;
 const lineOf=n=>{const c=I.find(x=>x.c&&x.line&&false);return ''};
@@ -195,8 +200,8 @@ function draw(){if(layer)map.removeLayer(layer);layer=L.layerGroup().addTo(map);
   if(!e.lost)L.polyline(seg(e.s0,e.s1),{color:col,weight:7,opacity:.9,interactive:false}).addTo(layer);
   L.marker(at(e.s0),{icon:L.divIcon({className:'',html:e.dist?`<div class="spk dst">${e.txt}</div>`:`<div class="spk${e.late?' late':''}">${e.items[0].n}</div>`,iconSize:e.dist?[34,20]:[22,22]}),zIndexOffset:500,interactive:false}).addTo(layer)});
  carM=L.marker(at(0),{icon:L.divIcon({className:'',html:'<div class="car" id="car">▲</div>',iconSize:[28,28]}),zIndexOffset:1000,interactive:false}).addTo(layer);
- $('sl').innerHTML=EV.map((e,k)=>{const m=e.dist?'distância dita à saída da curva anterior':e.lost?'não chega a ser dita (a nota anterior ocupa o tempo)':e.late?`acaba ${Math.round(e.s1-e.ent)} m depois da entrada`:`dita ${Math.round(e.ent-e.s0)} m antes da entrada, acaba ${Math.round(e.ent-e.s1)} m antes`;
-  return `<li data-k="${k}" class="${e.lost?'lost':e.late?'late':''}"><b>km ${km(e.dist?e.s0:e.ent)}</b> ${e.dist?'distância ':''}${esc(e.txt.replace(/\s*\|\s*/g,', '))}<br><small>${m}</small></li>`}).join('')}
+ $('sl').innerHTML=EV.map((e,k)=>{const m=e.lost?'não chega a ser dita (a nota anterior ocupa o tempo)':e.over?`acaba ${Math.round(e.s1-e.ent)} m depois da entrada`:e.late?`acaba ${Math.round(e.s1-e.bs)} m depois de começar a travar`:`dita ${Math.round(e.ent-e.s0)} m antes da entrada, acaba ${Math.round(e.bs-e.s1)} m antes de travar`;
+  return `<li data-k="${k}" class="${e.lost?'lost':e.late?'late':''}"><b>km ${km(e.ent)}</b> ${esc(e.txt.replace(/\s*\|\s*/g,', '))}<br><small>${m}</small></li>`}).join('')}
 function frame(now){if(!on)return;const dt=Math.min(.1,(now-last)/1000);last=now;if(playing){tsim+=dt*mult;if(tsim>=TT[N-1]){tsim=TT[N-1];setPlay(false)}}
  render();raf=requestAnimationFrame(frame)}
 function render(){const s=sOfT(tsim),p=at(s),v=vAt(s);
@@ -213,21 +218,21 @@ function render(){const s=sOfT(tsim),p=at(s),v=vAt(s);
   const ls=EV[k].items.map(x=>NL[x.n]).filter((x,i,a)=>x&&a.indexOf(x)===i);$('scad').textContent=ls.length?'No caderno: '+ls.join(' · '):''}
  else if(evCur<0){$('sn').textContent='—';$('sn').className='sn off'}
  else $('sn').className='sn off';
- if(k>=0&&k!==spoken){spoken=k;if($('svoz').checked&&mult===1&&'speechSynthesis' in window){try{speechSynthesis.cancel();EV[k].txt.split('|').forEach(x=>{const u=new SpeechSynthesisUtterance(ptw(x.trim()));u.lang='pt-PT';speechSynthesis.speak(u)})}catch(e){}}}
+ if(k>=0&&k!==spoken){spoken=k;if($('svoz').checked&&mult===1&&'speechSynthesis' in window){try{speechSynthesis.cancel();EV[k].txt.split('|').forEach(x=>{const u=new SpeechSynthesisUtterance(ptw(x.trim()));u.lang='pt-PT';u.rate=RATE;speechSynthesis.speak(u)})}catch(e){}}}
  if(k>=0)evCur=k;
  const nx=EV.find(e=>!e.lost&&e.ent>s-3);
  $('snx').textContent=nx?`próxima entrada a ${Math.max(0,Math.round((nx.ent-s)/10)*10)} m`:'fim do troço';
  const li=document.querySelector('#sl li.cur');const want=k>=0?k:(nx?EV.indexOf(nx):-1);
- if(want>=0&&(!li||+li.dataset.k!==want)){if(li)li.classList.remove('cur');const el=document.querySelector(`#sl li[data-k="${want}"]`);if(el){el.classList.add('cur');el.scrollIntoView({block:'nearest'})}}}
+ if(want>=0&&(!li||+li.dataset.k!==want)){if(li)li.classList.remove('cur');const el=document.querySelector(`#sl li[data-k="${want}"]`);if(el){el.classList.add('cur');const L=$('sl');L.scrollTop=Math.max(0,el.offsetTop-L.offsetTop-8)}}}
 function setPlay(b){playing=b;$('sp1').textContent=b?'⏸':'▶';if(!b&&'speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}}
 function jump(t){tsim=Math.max(0,Math.min(TT[N-1],t));spoken=-1;evCur=-1;if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){};bAvg=-(drive?hd(Math.max(0,sOfT(tsim)-4),sOfT(tsim)+16):0);render()}
 function enter(){if(on)return;on=true;cancelAnimationFrame(anim);schedule();draw();
- document.querySelector('.pan').style.display='none';$('sp').style.display='block';$('simb').textContent='◼ Verificar';map.invalidateSize();
+ document.querySelector('.pan').style.display='none';$('sp').style.display='block';$('mov').style.display='grid';$('simb').textContent='◼ Verificar';$('copy').hidden=$('reset').hidden=true;map.invalidateSize();
  if(hi)map.removeLayer(hi);if(tag)map.removeLayer(tag);hi=tag=null;
  const c=I[cur];tsim=Math.max(0,T(c&&c.s||0)-9);spoken=-1;evCur=-1;bAvg=-(drive?hd(Math.max(0,sOfT(tsim)-4),sOfT(tsim)+16):0);
  setPlay(true);last=performance.now();raf=requestAnimationFrame(frame)}
 function leave(){if(!on)return;on=false;cancelAnimationFrame(raf);setPlay(false);if(layer)map.removeLayer(layer);layer=null;
- $('sp').style.display='none';document.querySelector('.pan').style.display='';$('simb').textContent='▶ Simular';map.invalidateSize();go(cur)}
+ $('sp').style.display='none';$('mov').style.display='none';document.querySelector('.pan').style.display='';$('simb').textContent='▶ Simular';$('copy').hidden=$('reset').hidden=false;map.invalidateSize();go(cur)}
 $('simb').onclick=()=>on?leave():enter();$('sx').onclick=leave;
 const noteEv=()=>EV.map((e,k)=>k).filter(k=>!EV[k].dist&&!EV[k].lost);
 function curK(){let c=-1;EV.forEach((e,k)=>{if(!e.dist&&!e.lost&&e.t0-(e.pt||0)<=tsim+.05)c=k});return c}
@@ -238,10 +243,14 @@ function leadDist(k){const p=EV[k-1];return p&&p.dist&&p.items[0]===EV[k].items[
 $('sp1').onclick=()=>{if(tsim>=TT[N-1]-.01)jump(0);setPlay(!playing)};$('sr').onclick=()=>{jump(0);setPlay(true)};
 [['x1',1],['x2',2],['x4',4]].forEach(([c,m])=>{document.querySelector('#sp .'+c).onclick=()=>{mult=m;['x1','x2','x4'].forEach(x=>document.querySelector('#sp .'+x).classList.toggle('on',x===c))}});
 $('sscr').oninput=()=>jump($('sscr').value/1000*TT[N-1]);
-$('slead').oninput=()=>{lead=+$('slead').value;$('sleado').textContent=String(lead).replace('.',',')+' s';const t=tsim;schedule();draw();spoken=-1;evCur=-1;render()};
+const lsget=(k,d)=>{try{return +localStorage.getItem(k)||d}catch(e){return d}};
+MAR=lsget('verif-mar',2);RATE=lsget('verif-rate',1.4);$('smar').value=MAR;$('spac').value=RATE;
+const outs=()=>{$('smaro').textContent=MAR.toFixed(1).replace('.',',')+' s';$('spaco').textContent=RATE.toFixed(1).replace('.',',')+'×'};outs();
+const resched=()=>{outs();try{localStorage.setItem('verif-mar',MAR);localStorage.setItem('verif-rate',RATE)}catch(e){};schedule();draw();spoken=-1;evCur=-1;render()};
+$('smar').oninput=()=>{MAR=+$('smar').value;resched()};$('spac').oninput=()=>{RATE=+$('spac').value;resched()};
 $('sl').onclick=e=>{const li=e.target.closest('li');if(!li)return;const ev=EV[+li.dataset.k];jump(Math.max(0,ev.t0-5))};
 document.addEventListener('keydown',e=>{if(!on||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key===' '){e.preventDefault();setPlay(!playing)}});
-window._sim={schedule,get EV(){return EV},T,sOfT,enter,leave,jump};
+window._sim={setP:(a,b)=>{EXD=a;MARG=b;schedule()},schedule,get EV(){return EV},T,sOfT,enter,leave,jump};
 }
 window._v={I,at,hd,map};$('rot').textContent=drive?'Norte ↑':'Condução';
 let first=I.findIndex((c,i)=>!st[i]);go(first<0?0:first);
