@@ -1,5 +1,5 @@
 // Co-piloto: funciona sem rede. Versão nova = mudar VER.
-const VER='cp-v1';
+const VER='cp-v2';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-600-normal.woff2',
  'fonts/barlow-condensed-latin-600-normal.woff2','fonts/barlow-condensed-latin-800-normal.woff2'];
