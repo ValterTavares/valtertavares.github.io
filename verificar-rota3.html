@@ -85,8 +85,8 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
  <div class="kpi"><span><b id="sv">0</b> km/h</span><span>km <b id="skm">0,00</b></span><span id="snx" style="color:var(--mut)"></span></div>
  <input type="range" id="sscr" min="0" max="1000" value="0" aria-label="Posição no percurso">
  <details id="sset"><summary>⚙ Ajustes (acaba antes de travar, velocidade da voz, ouvir)</summary>
- <label>Acaba antes de travar <input type="range" id="smar" min="0" max="5" step="0.5" value="2" style="flex:1"><output id="smaro">2,0 s</output></label>
- <label>Velocidade da voz <input type="range" id="spac" min="0.8" max="1.8" step="0.1" value="1.4" style="flex:1"><output id="spaco">1,4×</output></label>
+ <label>Acaba antes de travar <input type="range" id="smar" min="0" max="8" step="0.5" value="5" style="flex:1"><output id="smaro">5,0 s</output></label>
+ <label>Velocidade da voz <input type="range" id="spac" min="0.8" max="1.8" step="0.1" value="1.5" style="flex:1"><output id="spaco">1,5×</output></label>
  <label><input type="checkbox" id="svoz"> Ouvir a voz (só a 1×)</label>
  </details>
  <ul id="sl"></ul>
@@ -175,8 +175,8 @@ const sOfT=t=>{if(t<=0)return 0;if(t>=TT[N-1])return TOT;let a=0,b=N-1;while(b-a
 const ptw=t=>{const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezasseis','dezassete','dezoito','dezanove'],Tn=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],H=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
  const w=n=>{if(n<20)return U[n];if(n<100)return Tn[Math.floor(n/10)]+(n%10?' e '+U[n%10]:'');if(n===100)return 'cem';if(n<1000)return H[Math.floor(n/100)]+(n%100?' e '+w(n%100):'');return String(n)};
  return String(t).replace(/\b\d{1,3}\b/g,m=>w(+m))};
-let RATE=1.4;const dur=txt=>0.075*ptw(txt).replace(/\s*\|\s*/g,' ').length/RATE+(/\|/.test(txt)?0.3:0)+0.2;
-let EV=[],MAR=2;
+let RATE=1.5;const dur=txt=>0.075*ptw(txt).replace(/\s*\|\s*/g,' ').length/RATE+(/\|/.test(txt)?0.3:0)+0.2;
+let EV=[],MAR=5;
 // where the car starts to brake before an entry (from the simulated speed profile)
 const bsOf=s=>{let p=s;while(p>s-300&&vAt(p-2)>=vAt(p)+0.05)p-=2;return s-p<6?s:p};
 function schedule(){EV=[];let it=0,tfree=0;
@@ -244,7 +244,7 @@ $('sp1').onclick=()=>{if(tsim>=TT[N-1]-.01)jump(0);setPlay(!playing)};$('sr').on
 [['x1',1],['x2',2],['x4',4]].forEach(([c,m])=>{document.querySelector('#sp .'+c).onclick=()=>{mult=m;['x1','x2','x4'].forEach(x=>document.querySelector('#sp .'+x).classList.toggle('on',x===c))}});
 $('sscr').oninput=()=>jump($('sscr').value/1000*TT[N-1]);
 const lsget=(k,d)=>{try{return +localStorage.getItem(k)||d}catch(e){return d}};
-MAR=lsget('verif-mar',2);RATE=lsget('verif-rate',1.4);$('smar').value=MAR;$('spac').value=RATE;
+MAR=lsget('verif-mar',5);RATE=lsget('verif-rate',1.5);$('smar').value=MAR;$('spac').value=RATE;
 const outs=()=>{$('smaro').textContent=MAR.toFixed(1).replace('.',',')+' s';$('spaco').textContent=RATE.toFixed(1).replace('.',',')+'×'};outs();
 const resched=()=>{outs();try{localStorage.setItem('verif-mar',MAR);localStorage.setItem('verif-rate',RATE)}catch(e){};schedule();draw();spoken=-1;evCur=-1;render()};
 $('smar').oninput=()=>{MAR=+$('smar').value;resched()};$('spac').oninput=()=>{RATE=+$('spac').value;resched()};
