@@ -119,7 +119,10 @@ if(hasTTS){pick();speechSynthesis.onvoiceschanged=pick}else st('Este navegador n
 const REC={v:1,start:Date.now(),fix:[],spk:[],ua:navigator.userAgent};let recOn=false;
 const recSave=()=>{try{localStorage.setItem('cp-rec',JSON.stringify(REC))}catch(e){}};
 function say(t,tg){if(!hasTTS)return;const parts=String(t).split('|').map(x=>x.trim()).filter(Boolean);if(parts.length>1){parts.forEach((x,i)=>say1(x,i===parts.length-1?tg:null,i===0?tg:null,t))}else say1(t,tg,tg,t)}
-function say1(t,tgEnd,tgStart,full){try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';u.rate=+$('rate').value;const vv=voices[+$('voice').value];if(vv)u.voice=vv;const tg=tgEnd;
+const ptw=t=>{const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezasseis','dezassete','dezoito','dezanove'],Tn=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],H=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+ const w=n=>{if(n<20)return U[n];if(n<100)return Tn[Math.floor(n/10)]+(n%10?' e '+U[n%10]:'');if(n===100)return 'cem';if(n<1000)return H[Math.floor(n/100)]+(n%100?' e '+w(n%100):'');return String(n)};
+ return String(t).replace(/\b\d{1,3}\b/g,m=>w(+m))};
+function say1(t,tgEnd,tgStart,full){try{const u=new SpeechSynthesisUtterance(ptw(t));u.lang='pt-PT';u.rate=+$('rate').value;const vv=voices[+$('voice').value];if(vv)u.voice=vv;const tg=tgEnd;
  if(tgStart&&recOn){REC._ev={txt:full.replace(/\s*\|\s*/g,', '),tg:tgStart,mode,t0:Date.now(),s0:Math.round(s),rate:u.rate,lead:+$('lead').value};REC.spk.push(REC._ev)}
  if(tg&&recOn&&REC._ev){const ev=REC._ev;u.onend=()=>{ev.t1=Date.now();ev.s1=Math.round(s)}}
  speechSynthesis.speak(u)}catch(e){}}

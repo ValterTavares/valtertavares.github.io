@@ -53,7 +53,7 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 #sp .cad{color:var(--mut);font-size:15px;min-height:1.4em}
 #sp .kpi{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:4px 0}
 #sp .kpi b{font:800 34px 'Barlow Condensed',sans-serif}
-#sp .ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+#sp .ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}#sp .ctl button{padding:4px 6px}
 #sp .ctl button.on{background:#3b6fd8;border-color:#3b6fd8}
 #sp input[type=range]{width:100%;margin:8px 0 2px}
 #sp label{color:var(--mut);font-size:14px;display:flex;gap:8px;align-items:center}
@@ -81,7 +81,7 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 <section class="pan" id="sp">
  <div class="sn off" id="sn">—</div><div class="cad" id="scad"></div>
  <div class="kpi"><span><b id="sv">0</b> km/h</span><span>km <b id="skm">0,00</b></span><span id="snx" style="color:var(--mut)"></span></div>
- <div class="ctl"><button id="sr" title="Início">⏮</button><button id="sp1" title="Pausa / continuar">⏸</button><button class="x1 on">1×</button><button class="x2">2×</button><button class="x4">4×</button><button id="sx">Sair</button></div>
+ <div class="ctl"><button id="sprv" title="Nota anterior">◀ nota</button><button id="snxt" title="Nota seguinte">nota ▶</button><button id="sr" title="Início">⏮</button><button id="sp1" title="Pausa / continuar">⏸</button><button class="x1 on">1×</button><button class="x2">2×</button><button class="x4">4×</button><button id="sx">Sair</button></div>
  <input type="range" id="sscr" min="0" max="1000" value="0" aria-label="Posição no percurso">
  <label>Antecedência <input type="range" id="slead" min="2" max="8" step="0.5" value="3.5" style="flex:1"><output id="sleado">3,5 s</output></label>
  <label><input type="checkbox" id="svoz"> Ouvir a voz (só a 1×)</label>
@@ -168,6 +168,9 @@ const N=Math.ceil(TOT/2)+1,TT=new Float64Array(N);
 for(let i=1;i<N;i++)TT[i]=TT[i-1]+2/(vAt((i-.5)*2)/3.6);
 const T=s=>{const x=Math.max(0,Math.min(N-1,s/2)),i=Math.floor(x);return i>=N-1?TT[N-1]:TT[i]+(TT[i+1]-TT[i])*(x-i)};
 const sOfT=t=>{if(t<=0)return 0;if(t>=TT[N-1])return TOT;let a=0,b=N-1;while(b-a>1){const m=(a+b)>>1;if(TT[m]<=t)a=m;else b=m}return (a+(t-TT[a])/((TT[b]-TT[a])||1))*2};
+const ptw=t=>{const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezasseis','dezassete','dezoito','dezanove'],Tn=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],H=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+ const w=n=>{if(n<20)return U[n];if(n<100)return Tn[Math.floor(n/10)]+(n%10?' e '+U[n%10]:'');if(n===100)return 'cem';if(n<1000)return H[Math.floor(n/100)]+(n%100?' e '+w(n%100):'');return String(n)};
+ return String(t).replace(/\b\d{1,3}\b/g,m=>w(+m))};
 const dur=txt=>0.075*txt.replace(/\s*\|\s*/g,' ').length+(/\|/.test(txt)?0.35:0)+0.25;
 let EV=[],lead=3.5;
 function schedule(){EV=[];let it=0,tfree=0;
@@ -210,7 +213,7 @@ function render(){const s=sOfT(tsim),p=at(s),v=vAt(s);
   const ls=EV[k].items.map(x=>NL[x.n]).filter((x,i,a)=>x&&a.indexOf(x)===i);$('scad').textContent=ls.length?'No caderno: '+ls.join(' · '):''}
  else if(evCur<0){$('sn').textContent='—';$('sn').className='sn off'}
  else $('sn').className='sn off';
- if(k>=0&&k!==spoken){spoken=k;if($('svoz').checked&&mult===1&&'speechSynthesis' in window){try{speechSynthesis.cancel();EV[k].txt.split('|').forEach(x=>{const u=new SpeechSynthesisUtterance(x.trim());u.lang='pt-PT';speechSynthesis.speak(u)})}catch(e){}}}
+ if(k>=0&&k!==spoken){spoken=k;if($('svoz').checked&&mult===1&&'speechSynthesis' in window){try{speechSynthesis.cancel();EV[k].txt.split('|').forEach(x=>{const u=new SpeechSynthesisUtterance(ptw(x.trim()));u.lang='pt-PT';speechSynthesis.speak(u)})}catch(e){}}}
  if(k>=0)evCur=k;
  const nx=EV.find(e=>!e.lost&&e.ent>s-3);
  $('snx').textContent=nx?`próxima entrada a ${Math.max(0,Math.round((nx.ent-s)/10)*10)} m`:'fim do troço';
@@ -226,6 +229,12 @@ function enter(){if(on)return;on=true;cancelAnimationFrame(anim);schedule();draw
 function leave(){if(!on)return;on=false;cancelAnimationFrame(raf);setPlay(false);if(layer)map.removeLayer(layer);layer=null;
  $('sp').style.display='none';document.querySelector('.pan').style.display='';$('simb').textContent='▶ Simular';map.invalidateSize();go(cur)}
 $('simb').onclick=()=>on?leave():enter();$('sx').onclick=leave;
+const noteEv=()=>EV.map((e,k)=>k).filter(k=>!EV[k].dist&&!EV[k].lost);
+function curK(){let c=-1;EV.forEach((e,k)=>{if(!e.dist&&!e.lost&&e.t0-(e.pt||0)<=tsim+.05)c=k});return c}
+$('snxt').onclick=()=>{const ks=noteEv();const nk=ks.find(k=>EV[k].t0-leadDist(k)>tsim+.3);if(nk!=null){jump(EV[nk].t0-leadDist(nk)-.6);setPlay(true)}};
+$('sprv').onclick=()=>{const ks=noteEv();let c=-1;ks.forEach(k=>{if(EV[k].t0-leadDist(k)<=tsim-.3)c=k});const pk=c>=0&&(tsim-(EV[c].t0-leadDist(c))>2.5)?c:ks[ks.indexOf(c)-1];if(pk!=null&&pk>=0){jump(EV[pk].t0-leadDist(pk)-.6);setPlay(true)}else{jump(0)}};
+function leadDist(k){const p=EV[k-1];return p&&p.dist&&p.items[0]===EV[k].items[0]?EV[k].t0-p.t0:0}
+
 $('sp1').onclick=()=>{if(tsim>=TT[N-1]-.01)jump(0);setPlay(!playing)};$('sr').onclick=()=>{jump(0);setPlay(true)};
 [['x1',1],['x2',2],['x4',4]].forEach(([c,m])=>{document.querySelector('#sp .'+c).onclick=()=>{mult=m;['x1','x2','x4'].forEach(x=>document.querySelector('#sp .'+x).classList.toggle('on',x===c))}});
 $('sscr').oninput=()=>jump($('sscr').value/1000*TT[N-1]);
