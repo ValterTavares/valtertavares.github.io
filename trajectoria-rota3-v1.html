@@ -28,7 +28,7 @@ button.on{background:var(--y);color:#111;border-color:var(--y)}
 <div class="bar"><b>Rota 3 · trajectória <small>v1</small></b>
 <button id="sat">Mapa</button><button id="ctr" class="on">Eixo</button><button id="copy">Copiar resumo</button><button id="reset">Repor</button></div>
 <div id="main"><div id="map"></div><div id="pan">
-<p id="help">Linha <b style="color:var(--y)">amarela</b> = trajectória do algoritmo. Arrasta as bolinhas de uma curva para onde passarias: <b style="color:#38d27a">E</b> entrada, <b style="color:#ff4b3e">A</b> ponto de corda, <b style="color:#3b9bff">S</b> saída. A tua linha fica a <b style="color:#36c3ff">azul</b>. Bolinha esbatida = o algoritmo ignorou-a (estava a menos de 12 m de outra).</p>
+<p id="help">Linha <b style="color:var(--y)">amarela</b> = trajectória do algoritmo. Arrasta as bolinhas de uma curva para onde passarias: <b style="color:#38d27a">E</b> entrada, <b style="color:#ff4b3e">A</b> ponto de corda, <b style="color:#3b9bff">S</b> saída. A tua linha fica a <b style="color:#36c3ff">azul</b>. As bolinhas aparecem ao aproximar o mapa (ou toca numa curva da lista). Bolinha esbatida = o algoritmo ignorou-a (estava a menos de 12 m de outra).</p>
 <div class="leg"><span><i style="background:#ffc83d"></i>algoritmo</span><span><i style="background:#36c3ff"></i>a tua</span><span><i style="background:#fff;opacity:.6"></i>eixo da estrada</span></div>
 <div id="list"></div></div></div></div><div id="toast"></div>
 <script src="lib/leaflet.js"></script>
@@ -83,4 +83,5 @@ $('copy').onclick=()=>{const L_=[];const{drop}=keysOf(false);
  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Resumo copiado'),()=>{prompt('Copia o resumo:',txt)})};
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
 refresh();
+const vis=()=>{const z=map.getZoom()>=16;Object.values(HM).forEach(m=>{if(z&&!map.hasLayer(m))m.addTo(map);if(!z&&map.hasLayer(m))map.removeLayer(m)});document.querySelectorAll('.nl').forEach(x=>x.style.display=z?'':'none')};map.on('zoomend',vis);vis();
 </script></body></html>
