@@ -40,7 +40,7 @@ textarea{width:100%;background:#0d1219;color:#eee;border:1px solid #445;border-r
   <div class="row"><button id="bPrep" class="ok">Preparar troço ▶</button><button id="bGpx">Guardar GPX</button><button id="bAbr">Abrir GPX…</button><input type="file" id="fGpx" accept=".gpx" style="display:none"></div>
   <small>O GPX só diz por onde passa o troço. A forma da estrada sai depois das bermas (LiDAR + ortofoto).</small>
  </div>
- <div class="it"><h4>Fundo do mapa</h4><div class="row" id="fundos"></div><small>Ortofoto DGT 2025 em todo o continente (25 cm). «Falsa cor»: vegetação a vermelho, caminhos e terra ficam claros.</small></div>
+ <div class="it"><h4>Fundo do mapa</h4><div class="row" id="fundos"></div><small>Ortofoto DGT 2025 em todo o continente (25 cm), a partir do zoom de rua; mais longe vê-se o satélite. «Falsa cor»: vegetação a vermelho, caminhos e terra ficam claros.</small></div>
 </div>
 <div id="pop"><div id="popc"></div></div>
 <script src="lib/leaflet.js"></script>
@@ -54,7 +54,10 @@ const map=L.map('map',{zoomSnap:.5,maxZoom:20}).setView([40.72,-8.45],13);
 // ortofoto 2025 da DGT pelo serviço público (OGC API Maps, sem login): cada quadrado pedido pelo seu rectângulo em Web Mercator
 const OGC=L.TileLayer.extend({getTileUrl(c){const R=6378137*Math.PI,s=2*R/2**c.z,x0=-R+c.x*s,y1=R-c.y*s;
  return `https://ogcapi.dgterritorio.gov.pt/collections/${this.options.col}/map?bbox=${x0.toFixed(2)},${(y1-s).toFixed(2)},${(x0+s).toFixed(2)},${y1.toFixed(2)}&bbox-crs=http://www.opengis.net/def/crs/EPSG/0/3857&crs=http://www.opengis.net/def/crs/EPSG/0/3857&width=256&height=256&f=png`}});
-const ogc=col=>new OGC('',{col,minZoom:6,maxZoom:20,maxNativeZoom:19,attribution:'Ortofoto 2025 © DGT (CC BY 4.0)'});
+const ogc=col=>{const l=new OGC('',{col,minZoom:14,maxZoom:20,maxNativeZoom:19,attribution:'Ortofoto 2025 © DGT (CC BY 4.0)'});
+ // o servidor da DGT falha quando recebe muitos pedidos ao mesmo tempo: volta a pedir até 4 vezes, com pausa crescente
+ l.on('tileerror',e=>{const t=e.tile,n=(t._n||0)+1;if(n>4)return;t._n=n;setTimeout(()=>{t.src=l.getTileUrl(e.coords)+'&r='+n},700*n+Math.random()*600)});
+ return L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19}),l])};
 const F={
  osm:['Mapa',L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'})],
  topo:['Relevo',L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:17,attribution:'© OpenTopoMap (CC-BY-SA) · © OpenStreetMap'})],
