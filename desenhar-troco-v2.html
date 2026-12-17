@@ -139,7 +139,7 @@ const _des=desenha;desenha=function(){_des();clearTimeout(locais.t);locais.t=set
 async function procura(){const q=document.getElementById('qLoc').value.trim(),out=document.getElementById('rLoc');if(!q)return;out.innerHTML='<small>A procurar…</small>';
  try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=pt&limit=6&accept-language=pt&addressdetails=1&q=${encodeURIComponent(q)}`);const j=await r.json();
   if(!j.length){out.innerHTML='<small>Não encontrei.</small>';return}
-  out.innerHTML='';j.forEach(a=>{const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;margin-top:4px;font-size:13px';
+  out.innerHTML='';const vis=new Set();j.forEach(a=>{const x0=a.address||{};const lab=[fmt(a),x0.municipality||x0.county,x0.state_district||x0.state].filter((v,i,arr)=>v&&arr.indexOf(v)==i).join(' · ');if(vis.has(lab))return;vis.add(lab);const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;margin-top:4px;font-size:13px';
    const x=a.address||{};b.textContent=[fmt(a),x.municipality||x.county,x.state_district||x.state].filter((v,i,arr)=>v&&arr.indexOf(v)==i).join(' · ');
    b.onclick=()=>{map.setView([+a.lat,+a.lon],15);out.innerHTML=''};out.appendChild(b)})}
  catch(e){out.innerHTML='<small>Sem ligação à pesquisa.</small>'}}
