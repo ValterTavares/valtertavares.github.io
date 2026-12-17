@@ -10,7 +10,7 @@ button,select,input{font:inherit;padding:6px 10px;border-radius:6px;border:1px s
 input[type=text]{cursor:text;width:100%}
 button.on{background:#2d6cdf;border-color:#2d6cdf}button.ok{background:#1f7a3a;border-color:#1f7a3a}button.no{background:#8a2a2a;border-color:#8a2a2a}
 button:disabled{opacity:.45;cursor:default}
-#map,#v3{position:absolute;top:50px;bottom:0;left:0;right:320px}#v3{display:none;background:#0b0f15;z-index:800}
+#map,#v3{position:absolute;top:50px;bottom:0;left:0;right:320px}#v3{display:none;background:#0b0f15;z-index:1100}
 #hud3{position:absolute;left:8px;top:8px;z-index:5;background:#000b;padding:6px 8px;border-radius:6px;font-size:12px}
 .leaflet-container{background:#1a1f27}
 #side{position:absolute;top:50px;bottom:0;right:0;width:320px;overflow:auto;background:#161c27;border-left:1px solid #334;padding:10px}
@@ -25,6 +25,7 @@ textarea{width:100%;background:#0d1219;color:#eee;border:1px solid #445;border-r
 @media(max-width:800px){#map,#v3{right:0;bottom:40%}#side{top:auto;height:40%;width:auto;left:0;border-left:0;border-top:1px solid #334}}
 </style></head><body>
 <div id="bar"><b>Desenhar troço · v5</b>
+<button id="b3D">🏔 Ver em 3D</button>
 <span style="flex:1"></span>
 <button id="bCom">Comentar este ecrã</button><button id="bMud">O que mudou nesta versão</button><button id="bCop">Copiar resumo</button><button id="bRei">Reiniciar protótipo</button></div>
 <div id="map"></div><div id="v3"><div id="hud3"><b>3D aproximado</b> · relevo público ~30 m (o LiDAR 50 cm vem no «Preparar troço»)<br>arrasta = rodar · roda = aproximar · botão direito = deslocar<br>Exagero vertical <input id="ve" type="range" min="1" max="3" step=".25" value="1.5"> <span id="st3"></span></div></div><div id="msg"></div>
@@ -96,7 +97,7 @@ const NOMES=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/re
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,pane:'overlayPane',opacity:.6})]);
 if(st.nomes===undefined)st.nomes=true;
 const bNom=document.createElement('button');bNom.textContent='Nomes';fundos.appendChild(bNom);
-const b3=document.createElement('button');b3.textContent='3D';b3.id='b3D';fundos.appendChild(b3);
+
 function aplicaNomes(){const vis=st.nomes&&(st.fundo=='sat'||st.fundo=='dgt'||st.fundo=='irg');vis?NOMES.addTo(map):map.removeLayer(NOMES);bNom.classList.toggle('on',st.nomes);bNom.title=(st.fundo=='osm'||st.fundo=='topo')?'Este fundo já tem nomes':''}
 bNom.onclick=()=>{st.nomes=!st.nomes;save();aplicaNomes()};
 const _sf=setFundo;setFundo=function(k){_sf(k);aplicaNomes()};
@@ -278,6 +279,6 @@ async function abre(){
 }
 function aplicaVE(){if(!base)return;const ve=+document.getElementById('ve').value,p=base.g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,(base.Z[i]-base.zmin)*ve);p.needsUpdate=true;base.g.computeVertexNormals()}
 document.getElementById('ve').oninput=aplicaVE;
-b3.onclick=()=>{if(aberto){aberto=false;b3.classList.remove('on');v3.style.display='none'}else abre()};
+b3.onclick=()=>{if(aberto){aberto=false;b3.classList.remove('on');b3.textContent='🏔 Ver em 3D';v3.style.display='none'}else{b3.textContent='🗺 Voltar ao mapa';abre()}};
 window.__abre3D=abre;
 </script></body></html>
