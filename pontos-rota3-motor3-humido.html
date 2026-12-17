@@ -201,7 +201,7 @@ const ptw=t=>{const U=['zero','um','dois','três','quatro','cinco','seis','sete'
  return String(t).replace(/\b\d{1,3}\b/g,m=>w(+m))};
 let RATE=1.5,VM=60;const rateAt=s=>Math.max(.8,Math.min(2.4,RATE*vAt(s)/VM));   // normal pace is for the average speed; faster car → faster voice
 const dur=(txt,s)=>0.075*ptw(txt).replace(/\s*\|\s*/g,' ').length/rateAt(s)+(/\|/.test(txt)?0.3:0)+0.2;
-let EV=[];window._evg=()=>EV;const OVK='verif-r3-pts-v14';let OV={};try{OV=JSON.parse(localStorage.getItem(OVK))||{}}catch(e){}
+let EV=[];window._evg=()=>EV;const OVK='verif-pontos-rota3-motor3-humido';let OV={};try{OV=JSON.parse(localStorage.getItem(OVK))||{}}catch(e){}
 const repText=(u,pos)=>{const q=u.say.replace(/^para /,'').replace(/^(gancho\s+)?(esquerda|direita)\s*(seca|\d+)?\s*/,'');const w=q.match(/\b(abre|tarde|fecha)\b/g);return w?w[w.length-1]:''};   // repetition = the last word that says what the curve does
 const JK='verif-r3-join-v14';let JOIN=new Set();try{JOIN=new Set(JSON.parse(localStorage.getItem(JK))||[])}catch(e){}
 const saveJ=()=>{try{localStorage.setItem(JK,JSON.stringify([...JOIN]))}catch(e){}};let JN=[];
@@ -215,10 +215,11 @@ function schedule(){EV=[];let it=0,tfree=0;{let _vs=0;for(let i=0;i<VP.length;i+
   const pre=f.dist>0?f.dist+', ':'';
   const used=[f],txts=[pre+f.say];it++;
   while(it<SI.length&&SI[it].n===f.n&&!/\|/.test(txts.join(' '))){used.push(SI[it]);txts.push(SI[it].say);it++}
-  let txt=txts.join(' '),ds=txts.map((x,k)=>dur(x,used[k].s));
+  const SP=(f.pe&&bsOf(f.s)-f.pe>=100)?(f.pe+bsOf(f.s))/2:null;   // v74: nota dita numa recta = voz ao ritmo da recta
+  let txt=txts.join(' '),ds=txts.map((x,k)=>dur(x,SP??used[k].s));
   const bs=bsOf(f.s);
   // v53: a distância só se diz se houver tempo (regra validada): se a frase com distância não cabe antes da travagem, sai sem ela
-  if(pre&&(f.pe||f.ps)){const lim=T(bs),e0=Math.max(tfree+.15,T(f.ps||0));if(e0+ds[0]>lim){txts[0]=f.say;txt=txts.join(' ');ds=txts.map((x,k)=>dur(x,used[k].s))}}
+  if(pre&&(f.pe||f.ps)){const lim=T(bs),e0=Math.max(tfree+.15,T(f.ps||0));if(e0+ds[0]>lim){txts[0]=f.say;txt=txts.join(' ');ds=txts.map((x,k)=>dur(x,SP??used[k].s))}}
   // 1st part: calm start when the car leaves the previous curve; earlier (but never before it has reached that curve) if it would not fit
   const L0=T(bs);
   let t0=Math.max(tfree+.15,T(f.pe||0));
@@ -232,11 +233,13 @@ function schedule(){EV=[];let it=0,tfree=0;{let _vs=0;for(let i=0;i<VP.length;i+
   let te=P.te,w=P.w;
   const t1=te,s0=sOfT(t0),s1=sOfT(t1);tfree=t1;
   if(f.s<s0-5){EV.push({lost:true,items:used,s0:f.s,s1:f.s,t0:T(f.s),t1:T(f.s),txt,ent:f.s,bs});continue}
-  EV.push({items:used,txt,t0,t1,s0,s1,ent:f.s,bs,rate:rateAt(f.s)*K,K,wE:w.se,wB:w.b,wEnt:w.ent,late:w.se>w.b+1,over:w.se>w.ent+1})}
+  EV.push({items:used,txt,t0,t1,s0,s1,ent:f.s,bs,rate:rateAt(SP??f.s)*K,K,wE:w.se,wB:w.b,wEnt:w.ent,late:w.se>w.b+1,over:w.se>w.ent+1})}
  // long curves: repeat the modifiers where the curve starts to close (point taken from the traced line)
  SI.forEach(u=>{const key='r'+u.s,o=OV[key];if(o===-1)return;const has=u.rep&&u.sr;if(!has&&o==null)return;const s0=has?u.sr:o,txt=repText(u,s0);if(!txt)return;const d=dur(txt,s0),t1=T(s0)+(o==null?1.0:0),t0=t1-d,s1=sOfT(t1);EV.push({rep:true,items:[u],txt,t0,t1,s0:sOfT(t0),s1,ent:s1,bs:s1,rate:rateAt(s1)})});
  // arrival: when a note ends long before its curve (>= 2.2 s, learned from the two hand-placed ones: 1.7 s none, 2.7 s and 3.2 s yes), its last word is repeated arriving at the curve
  EV.filter(e=>!e.rep&&!e.lost).forEach(e=>{const u=e.items[0],key='r'+u.s;if(OV[key]!=null||(u.rep&&u.sr))return;const dT=T(e.ent)-e.t1;if(dT<2.2)return;const lng=dT>=5;const txt=lng?u.say.replace(/^para /,'').replace(/^no cruzamento, /,'').replace(/, não corta/g,'').replace(/, cruzamento/g,''):repText(u,null);if(!txt)return;const t1=lng?T(e.ent)-1+ADV:T(e.ent),d=dur(txt,e.ent),t0=t1-d;if(t0<e.t1+.5)return;EV.push({rep:true,arr:true,items:[u],txt,t0,t1,s0:sOfT(t0),s1:e.ent,ent:e.ent,bs:e.ent,rate:rateAt(e.ent)})});
+ // v74: recta longa (>=120 m da saída da curva anterior à travagem) sem repetição: a nota (sem a distância) repete-se a meio do tempo livre da recta
+ EV.filter(e=>!e.rep&&!e.lost&&e.items[0].n!=='F').forEach(e=>{const u=e.items[0],key='r'+u.s;if(OV[key]!=null||(u.rep&&u.sr)||EV.some(x=>x.rep&&x.items[0]===u))return;const bs=bsOf(u.s);if(!(u.pe&&bs-u.pe>=120))return;const txt=u.say.replace(/^para /,'').replace(/\s*\|.*$/,'');const a0=e.t1+.5,a1=T(bs)-.3,sm=sOfT((a0+a1)/2),d=dur(txt,sm);if(a1-a0<d)return;const t0=(a0+a1-d)/2,t1=t0+d;EV.push({rep:true,arr:true,mid:true,items:[u],txt,t0,t1,s0:sOfT(t0),s1:sOfT(t1),ent:sOfT(t1),bs:sOfT(t1),rate:rateAt(sm)})});
  EV.forEach(e=>{e.m0=e.s0;e.key=(e.rep?'r':'c')+e.items[0].s;const o=OV[e.key];if(o!=null){const d=e.lost?dur(e.txt,e.items[0].s):e.t1-e.t0;e.t0=T(o);e.t1=e.t0+d;e.s0=o;e.s1=sOfT(e.t1);e.lost=false;e.ed=true;if(!e.rep){const f=e.items[0];e.wE=e.s1;e.wB=bsOf(f.s);e.wEnt=f.s;e.late=e.s1>e.wB+1;e.over=e.s1>f.s+1;e.rate=rateAt(f.s)}}});
  // manual joins: this note is said right after the previous one, with «para»
  JN=[];{const calls=EV.filter(e=>!e.rep).sort((a,b)=>a.items[0].s-b.items[0].s);let head=null;
