@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desenhar troço — v5</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px system-ui,Segoe UI,sans-serif;background:#111;color:#eee}
+#bar{position:fixed;top:0;left:0;right:0;z-index:1000;background:#1b2330;border-bottom:2px solid #3a4a63;padding:6px 8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #556;background:#2a3446;color:#eee;cursor:pointer}
+input[type=text]{cursor:text;width:100%}
+button.on{background:#2d6cdf;border-color:#2d6cdf}button.ok{background:#1f7a3a;border-color:#1f7a3a}button.no{background:#8a2a2a;border-color:#8a2a2a}
+button:disabled{opacity:.45;cursor:default}
+#map,#v3{position:absolute;top:50px;bottom:0;left:0;right:320px}#v3{display:none;background:#0b0f15;z-index:800}
+#hud3{position:absolute;left:8px;top:8px;z-index:5;background:#000b;padding:6px 8px;border-radius:6px;font-size:12px}
+.leaflet-container{background:#1a1f27}
+#side{position:absolute;top:50px;bottom:0;right:0;width:320px;overflow:auto;background:#161c27;border-left:1px solid #334;padding:10px}
+.it{border:1px solid #334;border-radius:8px;padding:8px;margin:8px 0;background:#1c2432}.it h4{margin:0 0 6px;font-size:14px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.row button{padding:5px 9px;font-size:13px}
+small{color:#9ab}.big{font-size:22px;font-weight:700}
+#msg{position:absolute;left:50%;transform:translateX(-50%);top:60px;z-index:950;background:#000c;padding:6px 12px;border-radius:6px;display:none}
+#pop{position:fixed;inset:0;background:#000a;z-index:2000;display:none;align-items:center;justify-content:center}#pop>div{background:#1c2432;padding:14px;border-radius:10px;max-width:560px;width:92%;max-height:85vh;overflow:auto}
+textarea{width:100%;background:#0d1219;color:#eee;border:1px solid #445;border-radius:6px;font:inherit}
+.wp{background:#fff;border:2px solid #000;border-radius:50%;width:14px;height:14px}.wp.s{background:#37b24d}.wp.e{background:#e03131}
+.km{color:#fff;font:bold 11px system-ui;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
+@media(max-width:800px){#map,#v3{right:0;bottom:40%}#side{top:auto;height:40%;width:auto;left:0;border-left:0;border-top:1px solid #334}}
+</style></head><body>
+<div id="bar"><b>Desenhar troço · v5</b>
+<span style="flex:1"></span>
+<button id="bCom">Comentar este ecrã</button><button id="bMud">O que mudou nesta versão</button><button id="bCop">Copiar resumo</button><button id="bRei">Reiniciar protótipo</button></div>
+<div id="map"></div><div id="v3"><div id="hud3"><b>3D aproximado</b> · relevo público ~30 m (o LiDAR 50 cm vem no «Preparar troço»)<br>arrasta = rodar · roda = aproximar · botão direito = deslocar<br>Exagero vertical <input id="ve" type="range" min="1" max="3" step=".25" value="1.5"> <span id="st3"></span></div></div><div id="msg"></div>
+<div id="side">
+ <div class="it"><h4>Ir para…</h4><div class="row" style="flex-wrap:nowrap"><input type="text" id="qLoc" placeholder="localidade, pex Albergaria-a-Velha"><button id="bLoc">Ir</button></div><div id="rLoc"></div></div>
+ <div class="it"><h4>Nome do troço</h4><input type="text" id="nome" placeholder="pex Caima"><small id="locs"></small></div>
+ <div class="it"><h4>Como desenhar</h4>
+  <div class="row"><button id="mCola" class="on">Colar a estradas e caminhos</button><button id="mLivre">À mão livre</button></div>
+  <small id="ajuda"></small>
+  <div class="row"><label><small>Tipo de via: </small><select id="perfil"><option value="trekking">Estradas e caminhos de terra</option><option value="car-fast">Só estradas</option></select></label></div>
+ </div>
+ <div class="it"><h4>Troço</h4><div class="big" id="comp">0,00 km</div><small id="info">Clica no mapa para pôr o início.</small>
+  <div class="row"><button id="bDes">↶ Desfazer</button><button id="bInv">⇄ Inverter sentido</button><button id="bLim" class="no">Apagar tudo</button></div>
+ </div>
+ <div class="it"><h4>Ficheiro</h4>
+  <div class="row"><button id="bPrep" class="ok">Preparar troço ▶</button><button id="bGpx">Guardar GPX</button><button id="bAbr">Abrir GPX…</button><input type="file" id="fGpx" accept=".gpx" style="display:none"></div>
+  <small>O GPX só diz por onde passa o troço. A forma da estrada sai depois das bermas (LiDAR + ortofoto).</small>
+ </div>
+ <div class="it"><h4>Fundo do mapa</h4><div class="row" id="fundos"></div><small>Ortofoto DGT 2025 em todo o continente (25 cm), a partir do zoom de bairro; mais longe vê-se o satélite. «Falsa cor»: vegetação a vermelho, caminhos e terra ficam claros.</small></div>
+</div>
+<div id="pop"><div id="popc"></div></div>
+<script src="lib/leaflet.js"></script>
+<script>
+const VER='desenhar-v5';
+let st;try{st=JSON.parse(localStorage.getItem(VER)||'null')}catch(e){st=null}
+st=st||{wp:[],seg:[],nome:'',com:'',mud:{},modo:'cola',perfil:'trekking',fundo:'dgt'};
+const save=()=>{try{localStorage.setItem(VER,JSON.stringify(st))}catch(e){}};
+// st.wp: [[lat,lon],...]  st.seg[i]: {modo:'cola'|'livre', pts:[[lat,lon],...]} = troço entre wp[i] e wp[i+1]
+const map=L.map('map',{zoomSnap:.5,maxZoom:20}).setView([40.72,-8.45],13);
+// ortofoto 2025 da DGT pelo serviço público (OGC API Maps, sem login): cada quadrado pedido pelo seu rectângulo em Web Mercator
+// ortofoto 2025 da DGT (serviço público, sem login). O servidor não deixa o navegador guardar os quadrados
+// e falha com muitos pedidos ao mesmo tempo, por isso: fila com no máximo 4 pedidos, repetição se falhar,
+// e os quadrados ficam guardados no navegador (abrem logo ao voltar a passar ou noutro dia).
+const ogcUrl=(col,c)=>{const R=6378137*Math.PI,s=2*R/2**c.z,x0=-R+c.x*s,y1=R-c.y*s;
+ return `https://ogcapi.dgterritorio.gov.pt/collections/${col}/map?bbox=${x0.toFixed(2)},${(y1-s).toFixed(2)},${(x0+s).toFixed(2)},${y1.toFixed(2)}&bbox-crs=http://www.opengis.net/def/crs/EPSG/0/3857&crs=http://www.opengis.net/def/crs/EPSG/0/3857&width=256&height=256&f=png`};
+let CACHE=null;try{caches.open('orto-dgt-2025').then(c=>CACHE=c).catch(()=>{})}catch(e){}
+const FILA=[];let ativos=0;const MAXP=4;
+function corre(){while(ativos<MAXP&&FILA.length){const j=FILA.pop();if(j.cancel)continue;ativos++;
+ (async()=>{let blob=null;
+  try{const hit=CACHE&&await CACHE.match(j.url);if(hit)blob=await hit.blob()}catch(e){}
+  for(let n=0;!blob&&n<5&&!j.cancel;n++){try{const r=await fetch(j.url);if(r.ok&&(r.headers.get('content-type')||'').startsWith('image')){blob=await r.blob();try{CACHE&&CACHE.put(j.url,new Response(blob,{headers:{'content-type':'image/png'}}))}catch(e){}}else throw 0}catch(e){await new Promise(r=>setTimeout(r,600*(n+1)+Math.random()*400))}}
+  ativos--;j.done(blob);corre()})()}}
+const OGC=L.GridLayer.extend({createTile(c,done){const img=document.createElement('img');img.alt='';const j={url:ogcUrl(this.options.col,c),done:b=>{if(b){img.onload=()=>{URL.revokeObjectURL(img.src);done(null,img)};img.src=URL.createObjectURL(b)}else done(new Error('falhou'),img)}};
+  img._job=j;FILA.push(j);corre();return img},
+ _removeTile(key){const t=this._tiles[key];if(t&&t.el._job)t.el._job.cancel=true;L.GridLayer.prototype._removeTile.call(this,key)}});
+// pré-carrega para o navegador os quadrados à volta da vista e o nível de zoom seguinte (pan e zoom sem esperar)
+function preCarrega(){const k=st.fundo;if(k!='dgt'&&k!='irg')return;const col=k=='dgt'?'ortos2025-rgb':'ortos2025-irg';const zv=map.getZoom();if(zv<15)return;
+ const zn=Math.max(16,Math.min(18,Math.round(zv)));const b=map.getPixelBounds();
+ for(const z of [zn,Math.min(18,zn+1),Math.max(16,zn-1)]){const sc=map.getZoomScale(z,zv),T=256;
+  const x0=Math.floor(b.min.x*sc/T)-1,x1=Math.floor(b.max.x*sc/T)+1,y0=Math.floor(b.min.y*sc/T)-1,y1=Math.floor(b.max.y*sc/T)+1;
+  if((x1-x0+1)*(y1-y0+1)>120)continue;
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const url=ogcUrl(col,{x,y,z});if(PRE.has(url))continue;PRE.add(url);FILA.unshift({url,done:()=>{}})}}corre()}
+const PRE=new Set();map.on('moveend',()=>{clearTimeout(preCarrega.t);preCarrega.t=setTimeout(preCarrega,400)});
+const ogc=col=>L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:14.75}),
+ new OGC({col,minZoom:15,maxZoom:20,minNativeZoom:16,maxNativeZoom:18,keepBuffer:4,updateWhenZooming:false,attribution:'Ortofoto 2025 © DGT (CC BY 4.0)'})]);
+const F={
+ osm:['Mapa',L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'})],
+ topo:['Relevo',L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:17,attribution:'© OpenTopoMap (CC-BY-SA) · © OpenStreetMap'})],
+ sat:['Satélite',L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imagem © Esri'})],
+ dgt:['Ortofoto DGT',ogc('ortos2025-rgb')],
+ irg:['Falsa cor',ogc('ortos2025-irg')]};
+const fundos=document.getElementById('fundos');
+let setFundo=function(k){for(const [kk,[n,l]] of Object.entries(F)){map.removeLayer(l)}
+ F[k][1].addTo(map);st.fundo=k;save();
+ fundos.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k==k))}
+for(const [k,[n]] of Object.entries(F)){const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>setFundo(k);fundos.appendChild(b)}
+// nomes de localidades e estradas por cima do satélite / ortofoto
+const NOMES=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,pane:'overlayPane',attribution:'Nomes © Esri'}),
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,pane:'overlayPane',opacity:.6})]);
+if(st.nomes===undefined)st.nomes=true;
+const bNom=document.createElement('button');bNom.textContent='Nomes';fundos.appendChild(bNom);
+const b3=document.createElement('button');b3.textContent='3D';b3.id='b3D';fundos.appendChild(b3);
+function aplicaNomes(){const vis=st.nomes&&(st.fundo=='sat'||st.fundo=='dgt'||st.fundo=='irg');vis?NOMES.addTo(map):map.removeLayer(NOMES);bNom.classList.toggle('on',st.nomes);bNom.title=(st.fundo=='osm'||st.fundo=='topo')?'Este fundo já tem nomes':''}
+bNom.onclick=()=>{st.nomes=!st.nomes;save();aplicaNomes()};
+const _sf=setFundo;setFundo=function(k){_sf(k);aplicaNomes()};
+setFundo(st.fundo||'dgt');
+const gLin=L.layerGroup().addTo(map),gWp=L.layerGroup().addTo(map),gKm=L.layerGroup().addTo(map);
+const msg=(t,ms=2500)=>{const m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',ms)};
+const dist=(a,b)=>map.distance(a,b);
+const len=p=>{let s=0;for(let i=1;i<p.length;i++)s+=dist(p[i-1],p[i]);return s};
+const todos=()=>{const out=st.wp.length?[st.wp[0]]:[];st.seg.forEach(s=>out.push(...s.pts.slice(1)));return out};
+// --- encaminhamento (BRouter, motor de percursos para caminhos; na app será local) ---
+async function rota(a,b){
+ const u=`https://brouter.de/brouter?lonlats=${a[1].toFixed(6)},${a[0].toFixed(6)}|${b[1].toFixed(6)},${b[0].toFixed(6)}&profile=${st.perfil}&alternativeidx=0&format=geojson`;
+ try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();
+  const c=j.features[0].geometry.coordinates.map(q=>[+q[1].toFixed(6),+q[0].toFixed(6)]);
+  if(c.length<2)throw new Error('vazio');c[0]=a;c[c.length-1]=b;return {ok:true,pts:c}}
+ catch(e){return {ok:false,pts:[a,b]}}}
+let ocupado=false;
+async function juntar(p){
+ if(ocupado)return;ocupado=true;
+ try{
+  if(!st.wp.length){st.wp.push(p);fim();return}
+  const a=st.wp[st.wp.length-1];let s;
+  if(st.modo=='cola'){msg('A procurar caminho…',8000);const r=await rota(a,p);
+   if(r.ok){s={modo:'cola',pts:r.pts};msg('Colado ao caminho')}else{s={modo:'livre',pts:[a,p]};msg('Não encontrei caminho aqui: ficou à mão livre',3500)}}
+  else s={modo:'livre',pts:[a,p]};
+  st.wp.push(p);st.seg.push(s);fim()}
+ finally{ocupado=false}}
+async function refazer(i){ // refaz os troços à volta do ponto i depois de o arrastar
+ for(const k of [i-1,i]){if(k<0||k>=st.seg.length)continue;const a=st.wp[k],b=st.wp[k+1];
+  if(st.seg[k].modo=='cola'){const r=await rota(a,b);st.seg[k]=r.ok?{modo:'cola',pts:r.pts}:{modo:'livre',pts:[a,b]}}
+  else st.seg[k]={modo:'livre',pts:[a,b]}}
+ fim()}
+function fim(){save();desenha()}
+const ic=c=>L.divIcon({className:'',html:`<div class="wp ${c}"></div>`,iconSize:[14,14],iconAnchor:[7,7]});
+let desenha=function(){
+ gLin.clearLayers();gWp.clearLayers();gKm.clearLayers();
+ st.seg.forEach(s=>L.polyline(s.pts,{color:s.modo=='cola'?'#ff2bd6':'#ffd43b',weight:5,opacity:.95,dashArray:s.modo=='livre'?'8 6':null}).addTo(gLin));
+ st.wp.forEach((p,i)=>{const c=i==0?'s':(i==st.wp.length-1&&i>0?'e':'');
+  const m=L.marker(p,{icon:ic(c),draggable:true,title:i==0?'Início':i==st.wp.length-1?'Fim':'Ponto '+i}).addTo(gWp);
+  m.on('dragend',e=>{const q=e.target.getLatLng();st.wp[i]=[+q.lat.toFixed(6),+q.lng.toFixed(6)];refazer(i)});
+  m.on('contextmenu',()=>apagaPonto(i))});
+ const T=todos(),L_=len(T);
+ // marcas de km
+ let acc=0,nx=1000;for(let i=1;i<T.length;i++){const d=dist(T[i-1],T[i]);while(acc+d>=nx){const f=(nx-acc)/d;const q=[T[i-1][0]+(T[i][0]-T[i-1][0])*f,T[i-1][1]+(T[i][1]-T[i-1][1])*f];
+   L.marker(q,{icon:L.divIcon({className:'',html:`<div class="km">${nx/1000} km</div>`,iconSize:[40,14],iconAnchor:[-6,7]}),interactive:false}).addTo(gKm);nx+=1000}acc+=d}
+ document.getElementById('comp').textContent=(L_/1000).toFixed(2).replace('.',',')+' km';
+ const nl=st.seg.filter(s=>s.modo=='livre').length;
+ document.getElementById('info').textContent=!st.wp.length?'Clica no mapa para pôr o início.':st.wp.length==1?'Agora clica onde o troço passa ou acaba.':
+  `${st.wp.length} pontos · ${nl?nl+' bocado(s) à mão livre (amarelo)':'tudo colado a estradas/caminhos'} · arrasta um ponto para o mudar; botão direito apaga-o`;
+ document.getElementById('bDes').disabled=!st.wp.length;document.getElementById('bInv').disabled=st.wp.length<2;document.getElementById('bGpx').disabled=st.wp.length<2;document.getElementById('bPrep').disabled=st.wp.length<2;
+ document.getElementById('mCola').classList.toggle('on',st.modo=='cola');document.getElementById('mLivre').classList.toggle('on',st.modo=='livre');
+ document.getElementById('ajuda').textContent=st.modo=='cola'?'Cada clique liga ao anterior pelo caminho mais directo que existe no mapa (rosa).':'Cada clique liga ao anterior em linha recta (amarelo tracejado). Usa para caminhos que não estão no mapa.';
+ document.getElementById('perfil').value=st.perfil;document.getElementById('nome').value=st.nome}
+async function apagaPonto(i){
+ if(st.wp.length<=1){st.wp=[];st.seg=[];return fim()}
+ if(i==0){st.wp.shift();st.seg.shift();return fim()}
+ if(i==st.wp.length-1){st.wp.pop();st.seg.pop();return fim()}
+ const modo=st.seg[i-1].modo=='cola'&&st.seg[i].modo=='cola'?'cola':'livre';
+ st.wp.splice(i,1);st.seg.splice(i-1,2,{modo,pts:[st.wp[i-1],st.wp[i]]});await refazer(i-1)}
+
+// --- localidades (OpenStreetMap / Nominatim; na app será local) ---
+const fmt=a=>{const x=a.address||{};return x.village||x.town||x.city||x.hamlet||x.suburb||x.neighbourhood||x.municipality||(a.display_name||'').split(',')[0]};
+async function onde(p){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=pt&lat=${p[0]}&lon=${p[1]}`);const j=await r.json();
+ const x=j.address||{};return [fmt(j),x.municipality||x.county||''].filter((v,i,a)=>v&&a.indexOf(v)==i).join(', ')}catch(e){return ''}}
+const LC={};
+async function locais(){const el=document.getElementById('locs');if(st.wp.length<1){el.textContent='';return}
+ const a=st.wp[0],b=st.wp[st.wp.length-1];const ka=a.join(),kb=b.join();
+ if(!(ka in LC))LC[ka]=await onde(a);if(st.wp.length>1&&!(kb in LC)){await new Promise(r=>setTimeout(r,1100));LC[kb]=await onde(b)}
+ el.innerHTML=`<br>Início: <b>${LC[ka]||'—'}</b>`+(st.wp.length>1?`<br>Fim: <b>${LC[kb]||'—'}</b>`:'')}
+const _des=desenha;desenha=function(){_des();clearTimeout(locais.t);locais.t=setTimeout(locais,600)};
+async function procura(){const q=document.getElementById('qLoc').value.trim(),out=document.getElementById('rLoc');if(!q)return;out.innerHTML='<small>A procurar…</small>';
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=pt&limit=6&accept-language=pt&addressdetails=1&q=${encodeURIComponent(q)}`);const j=await r.json();
+  if(!j.length){out.innerHTML='<small>Não encontrei.</small>';return}
+  out.innerHTML='';const vis=new Set();j.forEach(a=>{const x0=a.address||{};const lab=[fmt(a),x0.municipality||x0.county,x0.state_district||x0.state].filter((v,i,arr)=>v&&arr.indexOf(v)==i).join(' · ');if(vis.has(lab))return;vis.add(lab);const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;margin-top:4px;font-size:13px';
+   const x=a.address||{};b.textContent=[fmt(a),x.municipality||x.county,x.state_district||x.state].filter((v,i,arr)=>v&&arr.indexOf(v)==i).join(' · ');
+   b.onclick=()=>{map.setView([+a.lat,+a.lon],15);out.innerHTML=''};out.appendChild(b)})}
+ catch(e){out.innerHTML='<small>Sem ligação à pesquisa.</small>'}}
+document.getElementById('bLoc').onclick=procura;document.getElementById('qLoc').onkeydown=e=>{if(e.key=='Enter')procura()};
+map.on('click',e=>juntar([+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)]));
+document.getElementById('mCola').onclick=()=>{st.modo='cola';fim()};
+document.getElementById('mLivre').onclick=()=>{st.modo='livre';fim()};
+document.getElementById('perfil').onchange=e=>{st.perfil=e.target.value;fim()};
+document.getElementById('nome').oninput=e=>{st.nome=e.target.value;save()};
+document.getElementById('bDes').onclick=()=>{st.wp.pop();st.seg.pop();fim()};
+document.getElementById('bInv').onclick=()=>{st.wp.reverse();st.seg.reverse();st.seg.forEach(s=>s.pts.reverse());fim();msg('Sentido invertido: o início passou a ser o fim')};
+document.getElementById('bLim').onclick=()=>{st.wp=[];st.seg=[];fim()};
+// --- GPX ---
+const esc=s=>(s||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+document.getElementById('bGpx').onclick=()=>{const T=todos(),n=st.nome||'troco';
+ const g=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Pacenotes X3 · Desenhar troço v5" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${esc(n)}</name></metadata>\n`+
+  `<trk><name>${esc(n)}</name><trkseg>\n${T.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join('\n')}\n</trkseg></trk>\n`+
+  `<!-- pontos de desenho: ${JSON.stringify(st.wp)} modos: ${st.seg.map(s=>s.modo[0]).join('')} -->\n</gpx>\n`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([g],{type:'application/gpx+xml'}));
+ a.download=(n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]/g,'').trim()||'troco')+'.gpx';a.click();msg('GPX guardado')};
+document.getElementById('bPrep').onclick=()=>{if(st.wp.length<2){msg('Desenha primeiro o troço');return}
+ const T=todos(),km=(len(T)/1000).toFixed(2).replace('.',',');
+ pop(`<h3>Preparar troço${st.nome?' «'+esc(st.nome)+'»':''} · ${km} km</h3><small>Neste protótipo só se mostra o que a app vai fazer sozinha:</small>
+ <div class="it">1. Descarrega o LiDAR só do corredor do troço (pedido o teu login na DGT uma vez)</div>
+ <div class="it">2. Busca a ortofoto 2025 do corredor pelo serviço público da DGT (sem login)</div>
+ <div class="it">3. Calcula bermas, relevo, linha de corrida, velocidades e notas</div>
+ <div class="it">4. Abre a página de validação: mapa, LiDAR, 3D, simulação e caderno A4</div>`)};
+document.getElementById('bAbr').onclick=()=>document.getElementById('fGpx').click();
+document.getElementById('fGpx').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();
+ const x=new DOMParser().parseFromString(t,'application/xml');
+ let P=[...x.querySelectorAll('trkpt,rtept')].map(q=>[+(+q.getAttribute('lat')).toFixed(6),+(+q.getAttribute('lon')).toFixed(6)]);
+ if(P.length<2){msg('Este GPX não tem percurso');return}
+ // pontos de desenho: se o GPX vier desta página, recupera-os; senão um ponto a cada ~300 m, troços já desenhados ficam como estão
+ const m=t.match(/pontos de desenho: (\[.*?\]\]) modos: ([cl]*)/);
+ const nm=x.querySelector('trk>name,metadata>name');st.nome=nm?nm.textContent:f.name.replace(/\.gpx$/i,'');
+ st.wp=[P[0]];st.seg=[];
+ if(m){ // GPX feito nesta página: recupera os pontos e o modo de cada bocado
+  const W=JSON.parse(m[1]),M=m[2];let j=0;
+  for(let k=1;k<W.length;k++){let best=j,bd=1e18;for(let i=j+1;i<P.length;i++){const d=dist(P[i],W[k]);if(d<bd){bd=d;best=i}if(d<0.5)break}
+   st.seg.push({modo:M[k-1]=='l'?'livre':'cola',pts:P.slice(j,best+1)});st.wp.push(P[best]);j=best}}
+ else{let cur=[P[0]],acc=0;
+  for(let i=1;i<P.length;i++){acc+=dist(P[i-1],P[i]);cur.push(P[i]);if(acc>=300||i==P.length-1){st.wp.push(P[i]);st.seg.push({modo:'cola',pts:cur});cur=[P[i]];acc=0}}}
+ fim();map.fitBounds(L.polyline(P).getBounds(),{padding:[30,30]});msg('GPX aberto: '+st.wp.length+' pontos editáveis');e.target.value=''};
+// --- barra de validação ---
+const popEl=document.getElementById('pop'),popc=document.getElementById('popc');
+const pop=h=>{popc.innerHTML=h+'<div class="row" style="justify-content:flex-end"><button id="pFe">Fechar</button></div>';popEl.style.display='flex';document.getElementById('pFe').onclick=()=>popEl.style.display='none'};
+document.getElementById('bCom').onclick=()=>{pop('<h3>Comentar este ecrã</h3><textarea id="tc" rows="7"></textarea>');const tc=document.getElementById('tc');tc.value=st.com;tc.oninput=()=>{st.com=tc.value;save()}};
+const MUD=[['q1','Sem o satélite por baixo da ortofoto DGT (era ele que parecia «refresh» ao mover)'],['q2','Pré-carrega os quadrados à volta e o zoom seguinte, para pan e zoom sem esperar'],['q3','Botão «3D»: relevo aproximado com a ortofoto e o troço por cima (o 3D detalhado com LiDAR vem depois do «Preparar troço»)']];
+function mud(){pop('<h3>O que mudou nesta versão</h3>'+MUD.map(m=>`<div class="it">${m[1]}<div class="row"><button data-m="${m[0]}" data-v="ok" class="${st.mud[m[0]]=='ok'?'ok':''}">✓ Ok</button><button data-m="${m[0]}" data-v="mud" class="${st.mud[m[0]]=='mud'?'no':''}">✎ Mudar</button></div></div>`).join(''));
+ popc.querySelectorAll('button[data-m]').forEach(b=>b.onclick=()=>{st.mud[b.dataset.m]=b.dataset.v;save();mud()})}
+document.getElementById('bMud').onclick=mud;
+document.getElementById('bCop').onclick=()=>{const T=todos();let t=`Desenhar troço v5\nTroço: ${st.nome||'(sem nome)'}${document.getElementById('locs').innerText?' ('+document.getElementById('locs').innerText.trim().replace(/\n/g,' · ')+')':''} · ${(len(T)/1000).toFixed(2)} km · ${st.wp.length} pontos · ${st.seg.filter(s=>s.modo=='livre').length} bocado(s) à mão livre\n`;
+ MUD.forEach(m=>{if(st.mud[m[0]])t+=`${m[1]}: ${st.mud[m[0]]=='ok'?'Ok':'Mudar'}\n`});if(st.com)t+='Comentário: '+st.com+'\n';
+ const b=document.getElementById('bCop');const done=()=>{b.textContent='Copiado ✓';setTimeout(()=>b.textContent='Copiar resumo',1500)};
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done,()=>pop('<h3>Copia este texto</h3><textarea rows="8">'+esc(t)+'</textarea>'))};
+document.getElementById('bRei').onclick=()=>{st={wp:[],seg:[],nome:'',com:'',mud:{},modo:'cola',perfil:'trekking',fundo:st.fundo};save();desenha();msg('Protótipo reiniciado')};
+desenha();if(st.wp.length>1)map.fitBounds(L.polyline(todos()).getBounds(),{padding:[30,30]});
+</script>
+<script type="module">
+import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';
+const v3=document.getElementById('v3'),b3=document.getElementById('b3D'),st3=document.getElementById('st3');
+let ren,scn,cam,ctl,mesh,base=null,aberto=false;
+const R=6378137;const mx=lon=>R*lon*Math.PI/180,my=lat=>R*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
+function img(url){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=url})}
+async function imgOrto(col,c){return new Promise(r=>{FILA.push({url:ogcUrl(col,c),done:async b=>{if(!b)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=URL.createObjectURL(b)}});corre()})}
+async function abre(){
+ aberto=true;b3.classList.add('on');v3.style.display='block';st3.textContent='a carregar relevo…';
+ const T=todos();let c=map.getCenter(),bb=map.getBounds();
+ if(T.length>1){const lb=L.latLngBounds(T).pad(0.15);bb=lb;c=lb.getCenter()}
+ // área até ~5 km de lado, centrada
+ const lat0=c.lat,k=Math.cos(lat0*Math.PI/180);
+ let X0=mx(bb.getWest()),X1=mx(bb.getEast()),Y0=my(bb.getSouth()),Y1=my(bb.getNorth());
+ const maxW=5000/k;const cx=(X0+X1)/2,cy=(Y0+Y1)/2;let w=Math.min(maxW,Math.max(X1-X0,Y1-Y0,1200/k));X0=cx-w/2;X1=cx+w/2;Y0=cy-w/2;Y1=cy+w/2;
+ // relevo: Terrarium (público, ~30 m), zoom 13
+ const zd=13,S=2*Math.PI*R/2**zd,ox=-Math.PI*R;
+ const tx0=Math.floor((X0-ox)/S),tx1=Math.floor((X1-ox)/S),ty0=Math.floor((Math.PI*R-Y1)/S),ty1=Math.floor((Math.PI*R-Y0)/S);
+ const dc=document.createElement('canvas');dc.width=(tx1-tx0+1)*256;dc.height=(ty1-ty0+1)*256;const dg=dc.getContext('2d');
+ await Promise.all([...Array(tx1-tx0+1).keys()].flatMap(i=>[...Array(ty1-ty0+1).keys()].map(async j=>{const im=await img(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${zd}/${tx0+i}/${ty0+j}.png`);if(im)dg.drawImage(im,i*256,j*256)})));
+ const dd=dg.getImageData(0,0,dc.width,dc.height).data;
+ const hz=(X,Y)=>{const px=(X-ox)/S*256-tx0*256,py=(Math.PI*R-Y)/S*256-ty0*256;const i=Math.max(0,Math.min(dc.width-1,Math.round(px))),j=Math.max(0,Math.min(dc.height-1,Math.round(py)));const o=(j*dc.width+i)*4;return dd[o]*256+dd[o+1]+dd[o+2]/256-32768};
+ // textura: fundo actual (ortofoto DGT, falsa cor ou satélite) + troço
+ st3.textContent='a carregar imagem…';
+ const col=st.fundo=='irg'?'ortos2025-irg':'ortos2025-rgb',zt=w*k>3000?15:16,St=2*Math.PI*R/2**zt;
+ const ax0=Math.floor((X0-ox)/St),ax1=Math.floor((X1-ox)/St),ay0=Math.floor((Math.PI*R-Y1)/St),ay1=Math.floor((Math.PI*R-Y0)/St);
+ const tc=document.createElement('canvas');tc.width=Math.min(4096,(ax1-ax0+1)*256);tc.height=Math.min(4096,(ay1-ay0+1)*256);const tg=tc.getContext('2d');tg.fillStyle='#333';tg.fillRect(0,0,tc.width,tc.height);
+ const fx=tc.width/((ax1-ax0+1)*256),fy=tc.height/((ay1-ay0+1)*256);
+ const P=(X,Y)=>[((X-ox)/St-ax0)*256*fx,((Math.PI*R-Y)/St-ay0)*256*fy];
+ const jobs=[];for(let x=ax0;x<=ax1;x++)for(let y=ay0;y<=ay1;y++)jobs.push((async()=>{const im=(st.fundo=='dgt'||st.fundo=='irg')?await imgOrto(col,{x,y,z:zt}):await img(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zt}/${y}/${x}`);
+  if(im)tg.drawImage(im,(x-ax0)*256*fx,(y-ay0)*256*fy,256*fx+1,256*fy+1)})());
+ await Promise.all(jobs);
+ if(T.length>1){tg.lineWidth=Math.max(3,6*fx*(zt-14));tg.strokeStyle='#ff2bd6';tg.lineJoin='round';tg.beginPath();T.forEach((p,i)=>{const q=P(mx(p[1]),my(p[0]));i?tg.lineTo(...q):tg.moveTo(...q)});tg.stroke();
+  for(const [p,cl] of [[T[0],'#37b24d'],[T[T.length-1],'#e03131']]){const q=P(mx(p[1]),my(p[0]));tg.fillStyle=cl;tg.beginPath();tg.arc(q[0],q[1],tg.lineWidth*2,0,7);tg.fill()}}
+ // malha em metros reais
+ const N=200,W=w*k;const g=new THREE.PlaneGeometry(W,W,N,N);const pos=g.attributes.position;let zmin=1e9;const Z=[];
+ for(let i=0;i<pos.count;i++){const u=(pos.getX(i)/W+0.5),v=(pos.getY(i)/W+0.5);const z=hz(X0+u*(X1-X0),Y0+v*(Y1-Y0));Z.push(z);zmin=Math.min(zmin,z)}
+ base={g,Z,zmin};aplicaVE();
+ const tex=new THREE.CanvasTexture(tc);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+ if(!ren){ren=new THREE.WebGLRenderer({antialias:true});v3.appendChild(ren.domElement);scn=new THREE.Scene();scn.background=new THREE.Color(0x0b0f15);
+  cam=new THREE.PerspectiveCamera(50,1,5,50000);ctl=new OrbitControls(cam,ren.domElement);ctl.maxPolarAngle=Math.PI*.49;
+  scn.add(new THREE.AmbientLight(0xffffff,1.0));const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(-1,2,1.5);scn.add(dl);
+  const loop=()=>{if(aberto){ren.setSize(v3.clientWidth,v3.clientHeight,false);ren.domElement.style.width='100%';ren.domElement.style.height='100%';cam.aspect=v3.clientWidth/Math.max(1,v3.clientHeight);cam.updateProjectionMatrix();ctl.update();ren.render(scn,cam)}requestAnimationFrame(loop)};loop()}
+ if(mesh){scn.remove(mesh);mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose()}
+ mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tex}));mesh.rotation.x=-Math.PI/2;scn.add(mesh);
+ cam.position.set(0,W*0.55,W*0.75);ctl.target.set(0,0,0);ctl.update();st3.textContent='';
+}
+function aplicaVE(){if(!base)return;const ve=+document.getElementById('ve').value,p=base.g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,(base.Z[i]-base.zmin)*ve);p.needsUpdate=true;base.g.computeVertexNormals()}
+document.getElementById('ve').oninput=aplicaVE;
+b3.onclick=()=>{if(aberto){aberto=false;b3.classList.remove('on');v3.style.display='none'}else abre()};
+window.__abre3D=abre;
+</script></body></html>
