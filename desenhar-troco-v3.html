@@ -53,7 +53,7 @@ const save=()=>{try{localStorage.setItem(VER,JSON.stringify(st))}catch(e){}};
 const map=L.map('map',{zoomSnap:.5,maxZoom:20}).setView([40.72,-8.45],13);
 // ortofoto 2025 da DGT pelo serviço público (OGC API Maps, sem login): cada quadrado pedido pelo seu rectângulo em Web Mercator
 const OGC=L.TileLayer.extend({getTileUrl(c){const R=6378137*Math.PI,s=2*R/2**c.z,x0=-R+c.x*s,y1=R-c.y*s;
- return `https://ogcapi.dgterritorio.gov.pt/collections/${this.options.col}/map?bbox=${x0.toFixed(2)},${(y1-s).toFixed(2)},${(x0+s).toFixed(2)},${y1.toFixed(2)}&bbox-crs=http://www.opengis.net/def/crs/EPSG/0/3857&crs=http://www.opengis.net/def/crs/EPSG/0/3857&width=256&height=256&f=jpeg`}});
+ return `https://ogcapi.dgterritorio.gov.pt/collections/${this.options.col}/map?bbox=${x0.toFixed(2)},${(y1-s).toFixed(2)},${(x0+s).toFixed(2)},${y1.toFixed(2)}&bbox-crs=http://www.opengis.net/def/crs/EPSG/0/3857&crs=http://www.opengis.net/def/crs/EPSG/0/3857&width=256&height=256&f=png`}});
 const ogc=col=>new OGC('',{col,minZoom:6,maxZoom:20,maxNativeZoom:19,attribution:'Ortofoto 2025 © DGT (CC BY 4.0)'});
 const F={
  osm:['Mapa',L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'})],
