@@ -67,7 +67,7 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 #ep input[type=range]{width:100%;margin:8px 0 2px}
 #sp label{color:var(--mut);font-size:14px;display:flex;gap:8px;align-items:center}
 #el{max-height:none;margin:8px 0 0;padding:0;list-style:none;font-size:14px}#el li{padding:5px 6px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--mut)}#el li.cur{background:#1b2a4a;color:var(--ink)}#el li.ed b{color:#38d27a}#el li.late b{color:var(--warn)}
-.spk.mg{width:auto;min-width:22px;padding:0 6px;border-radius:11px;box-sizing:border-box}.jb{margin-top:3px;font-size:12px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:#1d2226;color:var(--ink);cursor:pointer}#el li.jn{padding-left:18px;color:#9bb7ff}
+.spk.mg{width:auto;min-width:16px;padding:0 4px;border-radius:8px;box-sizing:border-box}.jb{margin-top:3px;font-size:12px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:#1d2226;color:var(--ink);cursor:pointer}#el li.jn{padding-left:18px;color:#9bb7ff}
 .spk.ed{box-shadow:0 0 0 3px #38d27a}.spk.rep{background:#8a9097}.spk{cursor:grab}
 @media (min-width:900px){#el{max-height:calc(100dvh - 290px);min-height:140px;overflow:auto}}
 #el li.play{background:#16301f;color:var(--ink)}
@@ -77,7 +77,7 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 #sl li{padding:4px 6px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--mut)}
 #sl li.cur{background:#1b2a4a;color:var(--ink)}#sl li.late b{color:var(--warn)}#sl li.lost b{color:var(--acc)}
 .car{width:28px;height:28px;color:#3b9bff;font-size:26px;line-height:28px;text-align:center;text-shadow:0 0 4px #000}
-.spk{width:22px;height:22px;border-radius:50%;background:#3b6fd8;color:#fff;border:2px solid #fff;font:600 11px/18px Barlow;text-align:center}
+.spk{width:16px;height:16px;border-radius:50%;background:#3b6fd8;color:#fff;border:1.5px solid #fff;font:700 9px/13px Barlow;text-align:center;box-sizing:border-box}
 .spk.dst{width:34px;height:20px;border-radius:10px;background:#5b6168;font:600 12px/16px Barlow}
 .spk.late{background:var(--warn);color:#1a1300}
 @media (min-width:900px){#ep{max-height:none}}
@@ -85,7 +85,7 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 .npop .leaflet-popup-content-wrapper{background:#14171a;color:#fff;border:1px solid #3b6fd8}.npop .leaflet-popup-tip{background:#14171a}.npop .leaflet-popup-content{margin:8px 12px;font:600 13px Barlow,sans-serif}#v3{position:absolute;inset:0;z-index:600;display:none;background:#9fb4c8}#v3 canvas{display:block}#v3 .hud{position:absolute;left:8px;top:8px;display:flex;gap:6px;z-index:2}#v3 .hud button{padding:6px 10px;border-radius:8px;border:1px solid #3b6fd8;background:#14171a;color:#fff;font:600 13px Barlow}#v3 .hud button.on{background:#ffc83d;color:#111}#el li small,#el li .jb{display:none}#el li.cur small,#el li.play small{display:block}#el li.cur .jb{display:inline-block}#el li{padding:4px 6px}#stk{position:sticky;top:0;z-index:5;background:#0b0c0d;padding-bottom:4px;box-shadow:0 -14px 0 #0b0c0d}@media(max-width:700px){body{grid-template-rows:auto minmax(0,1fr) minmax(0,38dvh)}#stk .ctl button{padding:3px 6px;font-size:13px;min-height:30px}#stk .sn{font-size:21px!important;line-height:1.1;margin:2px 0}#scad{display:none}#stk .kpi{margin:0}#stk .kpi b{font-size:24px!important}#sscr{margin:2px 0}.ctx{display:none}#el li{font-size:15px}}@media(max-width:700px){#chbox{display:none!important}}</style>
 </head>
 <body>
-<div class="bar"><b>Rota 3 — motor v3 · pontos de leitura <small style="color:#9aa0a6;font:600 11px Barlow">v91</small></b>
+<div class="bar"><b>Rota 3 — motor v3 · pontos de leitura <small style="color:#9aa0a6;font:600 11px Barlow">v92</small></b>
 <span id="cnd"></span><button id="rel" title="Pinta o traçado pela inclinação e mostra a altitude no gráfico">⛰ Relevo</button><button id="rot">Norte ↑</button><button id="cadb">📒 Caderno A4</button><button id="sat">Mapa</button><button id="copy" hidden>Copiar resumo</button><button id="reset" hidden>Reiniciar</button></div>
 <div id="mapcol"><div id="map" style="position:relative"><button id="rotl" class="rb" title="Rodar o mapa para a esquerda" style="top:50px">⟲</button><button id="rotr" class="rb" title="Rodar o mapa para a direita" style="top:90px">⟳</button><button id="rset" class="rb" title="Repor a vista do mapa (troço todo, norte para cima)" style="top:130px">⌖</button><div id="mov" style="display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:22px;z-index:950;gap:6px;grid-template-columns:repeat(5,auto)"><button id="sprv" title="Nota anterior">◀</button><button id="sp1" title="Pausa / continuar">⏸</button><button id="snxt" title="Nota seguinte">▶▶</button><button id="hn" title="Nota aqui: a próxima nota passa a começar onde o carro está">📍</button><button id="hr" title="Repetição aqui: a próxima repetição passa a começar onde o carro está">↻</button></div><div id="cdo" style="display:none;position:absolute;inset:0;z-index:960;pointer-events:none;align-items:center;justify-content:center;font:800 min(42vw,240px)/1 'Barlow Condensed',sans-serif;color:#fff;text-shadow:0 0 6px #000,0 0 28px #000"></div><div id="north" title="Norte" style="position:absolute;right:10px;top:10px;z-index:900;width:34px;height:34px;border-radius:50%;background:rgba(11,12,13,.8);color:#fff;font:800 14px/34px Barlow;text-align:center;pointer-events:none">N<span style="position:absolute;left:50%;top:-2px;transform:translateX(-50%);color:#ff4b3e;font-size:12px">▲</span></div></div>
 <div id="chbox"><div id="chh"><b>Velocidade e travagem</b><span id="chl">azul nota · branco entrada · vermelho travar · cinza altitude</span><button id="chtog" title="Recolher / abrir o gráfico">▾</button></div><canvas id="chart" style="touch-action:none"></canvas></div></div>
@@ -358,7 +358,15 @@ $('hn').onclick=()=>placeHere(false);$('hr').onclick=()=>placeHere(true);
 let EL=null,selK=-1,ENDM=null,endK=-1;window._hS=e=>sOfT(e.t0-ADV);const hS=e=>sOfT(e.t0-ADV),hE=e=>sOfT(e.t1-ADV),sch=s=>sOfT(T(s)+ADV);   // v65: posição onde a voz se OUVE (com a antecipação); sch = posição agendada para a ouvir em s
 let CURL=null;function showEnd(k){if(k===endK)return;endK=k;if(ENDM){map.removeLayer(ENDM);ENDM=null}if(CURL){map.removeLayer(CURL);CURL=null}const e=EV[k];if(!e||e.lost)return;if(!e.rep){const a=e.items[0].s,lu=e.items[e.items.length-1],b=Math.max(a+5,lu.e||((D.sim.items||[]).find(x=>Math.abs(x.s-lu.s)<3)||{}).e||lu.s+30),pts=[];for(let x=a;x<=b;x+=3)pts.push(at(x));pts.push(at(b));CURL=L.layerGroup([L.polyline(pts,{color:'#ffc83d',weight:9,opacity:.75,interactive:false}),L.marker(at((a+b)/2),{interactive:false,zIndexOffset:880,icon:L.divIcon({className:'',html:`<div style="transform:translate(14px,-50%);display:inline-block;white-space:nowrap;background:#ffc83d;color:#111;border:2px solid #fff;border-radius:6px;padding:1px 6px;font:700 12px Barlow,sans-serif">curva ${[...new Set(e.items.map(u=>u.n))].join('+')}</div>`,iconSize:[0,0]})})]).addTo(map)}ENDM=L.marker(at(hE(e)),{interactive:false,zIndexOffset:900,icon:L.divIcon({className:'',html:`<div style="transform:translate(-50%,-50%);display:inline-block;white-space:nowrap;background:${e.late?'#ffc83d':'#e8401c'};color:#fff;border:2px solid #fff;border-radius:6px;padding:1px 6px;font:700 12px Barlow,sans-serif">fim ${e.rep?'↻':[...new Set(e.items.map(u=>u.n))].join('+')}</div>`,iconSize:[0,0]})}).addTo(map)}   // v64: fim da fala da nota escolhida ou a tocar
 const nearestS=ll=>{let b=0,bd=1e18;const k=Math.cos(ll.lat*Math.PI/180);for(let i=0;i<R.length;i++){const dx=R[i][0]-ll.lat,dy=(R[i][1]-ll.lng)*k,d=dx*dx+dy*dy;if(d<bd){bd=d;b=i}}return Math.min(TOT,b*2)};
-function drawEdit(){if(EL)map.removeLayer(EL);EL=L.layerGroup().addTo(map);if(window.ZL)map.removeLayer(ZL);window.ZL=L.layerGroup();if(trjOn)ZL.addTo(map);
+function drawEdit(){if(!window._curvClk){window._curvClk=1;
+ // v92: clicar na estrada dentro de uma curva escolhe a nota dessa curva
+ const cEnd=u=>u.e||((D.sim.items||[]).find(x=>Math.abs(x.s-u.s)<3)||{}).e||u.s+30;
+ const nearS=ll=>{let b=0,bd=1e18;const kc=Math.cos(ll.lat*Math.PI/180);for(let i=0;i<R.length;i++){const dx=R[i][0]-ll.lat,dy=(R[i][1]-ll.lng)*kc,d=dx*dx+dy*dy;if(d<bd){bd=d;b=i}}return b*2};
+ {let dn0=null;const mc=map.getContainer();mc.addEventListener('pointerdown',e=>{dn0=[e.clientX,e.clientY]},true);
+ mc.addEventListener('click',evd=>{if(!dn0||Math.hypot(evd.clientX-dn0[0],evd.clientY-dn0[1])>6)return;if(evd.target.closest('.leaflet-marker-icon,.leaflet-popup,button,#mov,#v3'))return;const ev={latlng:map.mouseEventToLatLng(evd)};try{const s=nearS(ev.latlng),p=at(s);if(map.distance(ev.latlng,L.latLng(p[0],p[1]))>15)return;
+  const k=EV.findIndex(e=>!e.rep&&!e.lost&&e.items.some(u=>s>=u.s-3&&s<=cEnd(u)+3));if(k<0)return;
+  setPlay(false);jump(EV[k].t0-ADV+.05);selEdit(k,false)}catch(x){}},true)}
+}if(EL)map.removeLayer(EL);EL=L.layerGroup().addTo(map);if(window.ZL)map.removeLayer(ZL);window.ZL=L.layerGroup();if(trjOn)ZL.addTo(map);
  
  const dots=u=>{};
  JN.forEach(j=>dots(j.e.items[0]));
@@ -366,7 +374,7 @@ function drawEdit(){if(EL)map.removeLayer(EL);EL=L.layerGroup().addTo(map);if(wi
  EV.forEach((e,k)=>{const last=e.items[e.items.length-1].s;
   if(!e.rep){e.items.forEach(dots)}   // v59: a trajectória já é a linha tracejada
   const lab=e.rep?'↻':[...new Set(e.items.map(u=>u.n))].join('+');
-  const m=L.marker(at(hS(e)),{draggable:true,autoPan:false,zIndexOffset:1000,icon:L.divIcon({className:'',html:`<div class="spk${e.rep?' rep':''}${e.ed?' ed':''}${e.late&&!e.ed?' late':''}${lab.length>2?' mg':''}">${lab}</div>`,iconSize:[lab.length>2?44:22,22]})}).addTo(EL);
+  const m=L.marker(at(hS(e)),{draggable:true,autoPan:false,zIndexOffset:1000,icon:L.divIcon({className:'',html:`<div class="spk${e.rep?' rep':''}${e.ed?' ed':''}${e.late&&!e.ed?' late':''}${lab.length>2?' mg':''}">${lab}</div>`,iconSize:[lab.length>2?32:16,16]})}).addTo(EL);
   m.on('click',()=>{jump(e.t0-ADV+.05);selEdit(k,false)});
   m.on('dragend',()=>{const s=nearestS(m.getLatLng());OV[e.key]=sch(s);saveOV();selK=-1;redo();toast('Ponto movido para o km '+km(s))})})}
 function listEdit(){const ed=EV.filter(e=>e.ed).length;$('edn').textContent=(ed?`(${ed} de ${EV.length} movidos`:'(')+(JN.length?`${ed?' · ':''}${JN.length} unidas com «para»)`:ed?')':'');if($('edn').textContent==='(')$('edn').textContent='';
@@ -397,12 +405,14 @@ window._sim={get cd(){return cd},schedule,get EV(){return EV},T,sOfT,jump,setPla
 }
 window._v={I,at,hd,map,D,R,get EV(){return window._evg()},sOfT:()=>window._curS||0};$('rot').hidden=false;$('rot').textContent=drive?'Norte ↑':'Condução';
 
-if(D.sim&&D.sim.items){$('mov').style.display='grid';schedule();drawEdit();listEdit();map.setBearing(0);map.fitBounds(L.latLngBounds(R),{padding:[30,30]});arrows(0);setPlay(false);tsim=0;last=performance.now();raf=requestAnimationFrame(frame)}
+if(D.sim&&D.sim.items){
+
+ $('mov').style.display='grid';schedule();drawEdit();listEdit();map.setBearing(0);map.fitBounds(L.latLngBounds(R),{padding:[30,30]});arrows(0);setPlay(false);tsim=0;last=performance.now();raf=requestAnimationFrame(frame)}
 }
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
-import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';import {GLTFLoader} from './lib/GLTFLoader.js';import {applyLivery} from './lib/livery.js?v77';import {suavizar,ceu,luz,poeira} from './lib/jogo.js?v91';
+import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';import {GLTFLoader} from './lib/GLTFLoader.js';import {applyLivery} from './lib/livery.js?v77';import {suavizar,ceu,luz,poeira} from './lib/jogo.js?v92';
 // v67: carro (X3 simplificado) assente no chão; números escondidos atrás do relevo; Estrada/Trajectória ligam e desligam também no 3D; céu; estrada como faixa colada ao terreno
 const $=id=>document.getElementById(id);const isJogo=()=>{try{return !!(_v.D.cond&&['seco','humido','molhado'].includes(_v.D.cond.cur))}catch(e){return false}};let JG=null,LZ=null,PO=null;let TEX={},TERR=null,ready=null,on=false,sc,cam,ren,ctl,info,Z,cx,cy,zm,car,mk=[],follow=true,VE=1.4,lastS=0,ROAD3=null,TRJ3=null;
 const v3=document.createElement('div');v3.id='v3';$('map').appendChild(v3);
