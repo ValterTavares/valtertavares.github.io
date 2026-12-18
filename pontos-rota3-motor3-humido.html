@@ -85,7 +85,7 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 .npop .leaflet-popup-content-wrapper{background:#14171a;color:#fff;border:1px solid #3b6fd8}.npop .leaflet-popup-tip{background:#14171a}.npop .leaflet-popup-content{margin:8px 12px;font:600 13px Barlow,sans-serif}#v3{position:absolute;inset:0;z-index:600;display:none;background:#9fb4c8}#v3 canvas{display:block}#v3 .hud{position:absolute;left:8px;top:8px;display:flex;gap:6px;z-index:2}#v3 .hud button{padding:6px 10px;border-radius:8px;border:1px solid #3b6fd8;background:#14171a;color:#fff;font:600 13px Barlow}#v3 .hud button.on{background:#ffc83d;color:#111}#el li small,#el li .jb{display:none}#el li.cur small,#el li.play small{display:block}#el li.cur .jb{display:inline-block}#el li{padding:4px 6px}#stk{position:sticky;top:0;z-index:5;background:#0b0c0d;padding-bottom:4px;box-shadow:0 -14px 0 #0b0c0d}@media(max-width:700px){body{grid-template-rows:auto minmax(0,1fr) minmax(0,38dvh)}#stk .ctl button{padding:3px 6px;font-size:13px;min-height:30px}#stk .sn{font-size:21px!important;line-height:1.1;margin:2px 0}#scad{display:none}#stk .kpi{margin:0}#stk .kpi b{font-size:24px!important}#sscr{margin:2px 0}.ctx{display:none}#el li{font-size:15px}}@media(max-width:700px){#chbox{display:none!important}}</style>
 </head>
 <body>
-<div class="bar"><b>Rota 3 — motor v3 · pontos de leitura <small style="color:#9aa0a6;font:600 11px Barlow">v93</small></b>
+<div class="bar"><b>Rota 3 — motor v3 · pontos de leitura <small style="color:#9aa0a6;font:600 11px Barlow">v94</small></b>
 <span id="cnd"></span><button id="rel" title="Pinta o traçado pela inclinação e mostra a altitude no gráfico">⛰ Relevo</button><button id="rot">Norte ↑</button><button id="cadb">📒 Caderno A4</button><button id="sat">Mapa</button><button id="copy" hidden>Copiar resumo</button><button id="reset" hidden>Reiniciar</button></div>
 <div id="mapcol"><div id="map" style="position:relative"><button id="rotl" class="rb" title="Rodar o mapa para a esquerda" style="top:50px">⟲</button><button id="rotr" class="rb" title="Rodar o mapa para a direita" style="top:90px">⟳</button><button id="rset" class="rb" title="Repor a vista do mapa (troço todo, norte para cima)" style="top:130px">⌖</button><div id="mov" style="display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:22px;z-index:950;gap:6px;grid-template-columns:repeat(5,auto)"><button id="sprv" title="Nota anterior">◀</button><button id="sp1" title="Pausa / continuar">⏸</button><button id="snxt" title="Nota seguinte">▶▶</button><button id="hn" title="Nota aqui: a próxima nota passa a começar onde o carro está">📍</button><button id="hr" title="Repetição aqui: a próxima repetição passa a começar onde o carro está">↻</button></div><div id="cdo" style="display:none;position:absolute;inset:0;z-index:960;pointer-events:none;align-items:center;justify-content:center;font:800 min(42vw,240px)/1 'Barlow Condensed',sans-serif;color:#fff;text-shadow:0 0 6px #000,0 0 28px #000"></div><div id="north" title="Norte" style="position:absolute;right:10px;top:10px;z-index:900;width:34px;height:34px;border-radius:50%;background:rgba(11,12,13,.8);color:#fff;font:800 14px/34px Barlow;text-align:center;pointer-events:none">N<span style="position:absolute;left:50%;top:-2px;transform:translateX(-50%);color:#ff4b3e;font-size:12px">▲</span></div></div>
 <div id="chbox"><div id="chh"><b>Velocidade e travagem</b><span id="chl">azul nota · branco entrada · vermelho travar · cinza altitude</span><button id="chtog" title="Recolher / abrir o gráfico">▾</button></div><canvas id="chart" style="touch-action:none"></canvas></div></div>
@@ -122,7 +122,7 @@ const st=new Proxy({},{get:(o,i)=>sv[I[i]?.s],set:(o,i,v)=>{sv[I[i].s]=v;return 
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(sv))}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const km=s=>(s/1000).toFixed(2).replace('.',',');
-const at=s=>R[Math.max(0,Math.min(R.length-1,Math.round(s/2)))];
+const at=s=>R[Math.max(0,Math.min(R.length-1,Math.round(s/2)))];const atI=s=>{const f=Math.max(0,Math.min(R.length-1.001,s/2)),i=Math.floor(f),u=f-i,a=R[i],b=R[Math.min(R.length-1,i+1)];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]};
 const seg=(a,b)=>R.slice(Math.max(0,Math.round(a/2)),Math.min(R.length,Math.round(b/2)+1));
 const map=L.map('map',{zoomControl:false,attributionControl:true,rotate:true,rotateControl:false,touchRotate:false,bearing:0});
 map.setView(R[0],17);
@@ -270,16 +270,19 @@ function cdShow(x){if(x[2]==='VAI')cd=null;const o=$('cdo');o.textContent=x[2];o
 function cdSay(x){if($('svoz').checked&&'speechSynthesis' in window){try{let done=false;const go=()=>{if(!done){done=true;cdShow(x)}};if(window._cdp)window._cdp();window._cdp=()=>{done=true};setTimeout(go,x[2]==='VAI'?2500:1500);try{speechSynthesis.cancel()}catch(e){}sayNow(x[1],1,go);return}catch(e){}}cdShow(x)}   // the screen shows the number when the sound starts
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing){if(cd){cd.t+=dt;while(cd&&cd.i<CDW.length&&cd.t>=CDW[cd.i][0]-($('svoz').checked?lead():0)){const x=CDW[cd.i];cd.i++;cdSay(x)}}else{tsim+=dt*mult;if(tsim>=TT[N-1]){tsim=TT[N-1];setPlay(false)}}dirty=true}
  if(dirty){dirty=false;render()}raf=requestAnimationFrame(frame)}
-function sizeCar(){const im=document.getElementById('carimg');if(im&&carM){const la=carM.getLatLng().lat,mpp=156543.03*Math.cos(la*Math.PI/180)/Math.pow(2,map.getZoom()),Hh=3.55/mpp,Ww=Hh*0.575;im.style.height=Hh+'px';im.style.width=Ww+'px';im.style.margin=(-Hh/2)+'px 0 0 '+(-Ww/2)+'px'}}   // v80: carro visto de cima, à escala da largura real de 1,85 m (3,55 x 2,04 m com rodas), sempre à escala com o zoom
-map.on('zoom zoomend',()=>sizeCar());
-function render(){const s=sOfT(tsim),p=at(s),v=vAt(s);window._curS=s;if(window._r3)window._r3(s);
+function carScr(s){const im=document.getElementById('carimg'),car=document.getElementById('car');if(!im||!car||!carM)return;try{const s0=Math.max(0,Math.min(TOT-3.6,s-1.8)),a=atI(s0),b=atI(s0+3.6),la=(a[0]+b[0])/2,kx=Math.cos(la*Math.PI/180)*111320,ky=110540,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,l=Math.hypot(dx,dy)||1,nx=-dy/l*1.02,ny=dx/l*1.02,c=[la,(a[1]+b[1])/2];
+ const P=q=>map.latLngToContainerPoint(L.latLng(q[0],q[1])),A=P(a),B=P(b),Lp=P([c[0]+ny/ky,c[1]+nx/kx]),Rp=P([c[0]-ny/ky,c[1]-nx/kx]);
+ const Hh=Math.max(4,Math.hypot(B.x-A.x,B.y-A.y)),Ww=Math.max(2.5,Math.hypot(Lp.x-Rp.x,Lp.y-Rp.y)),ang=Math.atan2(B.x-A.x,-(B.y-A.y))*180/Math.PI;
+ im.style.height=Hh+'px';im.style.width=Ww+'px';im.style.margin=(-Hh/2)+'px 0 0 '+(-Ww/2)+'px';car.style.transform=`rotate(${ang}deg)`}catch(x){}}
+function sizeCar(){if(window._curS!=null){carScr(window._curS);return}const im=document.getElementById('carimg');if(im&&carM){const la=carM.getLatLng().lat,mpp=156543.03*Math.cos(la*Math.PI/180)/Math.pow(2,map.getZoom()),Hh=3.55/mpp,Ww=Hh*0.575;im.style.height=Hh+'px';im.style.width=Ww+'px';im.style.margin=(-Hh/2)+'px 0 0 '+(-Ww/2)+'px'}}   // v80: carro visto de cima, à escala da largura real de 1,85 m (3,55 x 2,04 m com rodas), sempre à escala com o zoom
+map.on('zoom zoomend move rotate pitch',()=>sizeCar());
+function render(){const s=sOfT(tsim),p=atI(s),v=vAt(s);window._curS=s;if(window._r3)window._r3(s);
  if(!carM)carM=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="car" id="car"><img id="carimg" src="modelos/car_top.png?v78" alt="" style="position:absolute;left:50%;top:50%;width:23px;height:40px;margin:-20px 0 0 -11.5px;pointer-events:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))"></div>',iconSize:[28,28]}),zIndexOffset:2000,interactive:false}).addTo(map);
  carM.setLatLng(p);const h=hd(Math.max(0,s-4),Math.min(TOT,s+16));
  if(playing){
-  if(drive){const tb=carBr(s);let dd=((tb-bAvg)%360+540)%360-180;bAvg+=dd*(1-Math.exp(-3.2*.1));map.setView(p,map.getZoom(),{animate:false,noMoveStart:true});if(Math.abs((map.getBearing()||0)-bAvg)>1.5&&performance.now()-(window._lastBr||0)>120){window._lastBr=performance.now();map.setBearing(bAvg);$('north').style.transform=`rotate(${bAvg}deg)`}if(performance.now()-lastArr>400){arrows(bAvg);lastArr=performance.now()}}
+  if(drive){const tb=carBr(s);let dd=((tb-bAvg)%360+540)%360-180;bAvg+=dd*(1-Math.exp(-3.2*.1));map.setView(p,map.getZoom(),{animate:false,noMoveStart:true});if(Math.abs((map.getBearing()||0)-bAvg)>.25){map.setBearing(bAvg);$('north').style.transform=`rotate(${bAvg}deg)`}if(performance.now()-lastArr>400){arrows(bAvg);lastArr=performance.now()}}
   else map.setView(p,map.getZoom(),{animate:false,noMoveStart:true})}
- const car=document.getElementById('car');if(car)car.style.transform=`rotate(${h+(drive?bAvg:0)}deg)`;
- sizeCar();   // v80: o carro acompanha o zoom (escala real)
+ carScr(s);   // v80: o carro acompanha o zoom (escala real)
  chartCur(s);$('sv').textContent=Math.round(v);$('skm').textContent=km(s);if(RELON&&ZA){const q=slopeAt(Math.round(s/2));$('ssl').textContent=(q>=.5?'▲ ':q<=-.5?'▼ ':'■ ')+Math.abs(q).toFixed(1).replace('.',',')+' %'}else $('ssl').textContent='';$('sscr').value=Math.round(tsim/TT[N-1]*1000);
  const k=cd?-1:EV.findIndex(e=>tsim>=e.t0-ADV&&tsim<=e.t1-ADV);
  if(k>=0){$('sn').textContent=EV[k].txt.replace(/\s*\|\s*/g,', ');$('sn').className='sn';
@@ -412,7 +415,7 @@ if(D.sim&&D.sim.items){
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
-import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';import {GLTFLoader} from './lib/GLTFLoader.js';import {applyLivery} from './lib/livery.js?v77';import {suavizar,ceu,luz,poeira} from './lib/jogo.js?v93';
+import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';import {GLTFLoader} from './lib/GLTFLoader.js';import {applyLivery} from './lib/livery.js?v77';import {suavizar,ceu,luz,poeira,arvores} from './lib/jogo.js?v94c';
 // v67: carro (X3 simplificado) assente no chão; números escondidos atrás do relevo; Estrada/Trajectória ligam e desligam também no 3D; céu; estrada como faixa colada ao terreno
 const $=id=>document.getElementById(id);const isJogo=()=>{try{return !!(_v.D.cond&&['seco','humido','molhado'].includes(_v.D.cond.cur))}catch(e){return false}};let JG=null,LZ=null,PO=null;let TEX={},TERR=null,ready=null,on=false,sc,cam,ren,ctl,info,Z,cx,cy,zm,car,mk=[],follow=true,VE=1.4,lastS=0,ROAD3=null,TRJ3=null;
 const v3=document.createElement('div');v3.id='v3';$('map').appendChild(v3);
@@ -459,13 +462,13 @@ async function init(){if(ready)return ready;ready=(async()=>{
  for(let i=0;i<ny;i++)for(let j=0;j<nx;j++){const k=i*nx+j,X=info.x0+j*st,Y=info.y1-i*st;pos[3*k]=X-cx;pos[3*k+1]=Z[k]-zm;pos[3*k+2]=-(Y-cy);uv[2*k]=(X-info.x0)/info.w;uv[2*k+1]=(Y-(info.y1-info.h))/info.h}
  const idx=new Uint32Array((nx-1)*(ny-1)*6);let q=0;for(let i=0;i<ny-1;i++)for(let j=0;j<nx-1;j++){const a=i*nx+j,b=a+1,c=a+nx,d=c+1;idx.set([a,c,b,b,c,d],q);q+=6}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
- TEX={};const ld=async k=>{if(!TEX[k]){const x=await new THREE.TextureLoader().loadAsync(k==='lidar'?'terreno/r3_3d_lidar.jpg':'terreno/r3_3d_dgt_hd.jpg?v85');x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;TEX[k]=x}return TEX[k]};window._r3ld=ld;
+ TEX={};const ld=async k=>{if(!TEX[k]){const x=await new THREE.TextureLoader().loadAsync(k==='lidar'?'terreno/r3_3d_lidar.jpg':'terreno/r3_3d_dgt_hd.jpg?v94');x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;TEX[k]=x}return TEX[k]};window._r3ld=ld;
  TERR=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:await ld(window._base?window._base():'dgt')}));sc.add(TERR);if(isJogo())TERR.receiveShadow=true;
  const D=_v.D,po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,transparent:true,depthWrite:false,side:THREE.DoubleSide};
  if(D.sxl){ROAD3=new THREE.Group();const em=new THREE.MeshBasicMaterial(Object.assign({color:0x39ff6a,opacity:.8},po));[D.sxl,D.sxr].forEach(E=>{const [a,b]=offset(E,.12);ROAD3.add(ribbon(a,b,.12,em))});sc.add(ROAD3)}   // v68: bermas = duas faixas finas verdes
     // v82: superfície da estrada limpa (entre as bermas)
  const [A,B]=offset(D.xy,.925);TRJ3=ribbon(A,B,.1,new THREE.MeshBasicMaterial(Object.assign({color:0xff3df0,opacity:.7},po)));sc.add(TRJ3);
- car=mkCar();sc.add(car);vis();if(window._x3load)window._x3load();sc.scale.y=VE;resize()})();return ready}
+ car=mkCar();sc.add(car);vis();if(window._x3load)window._x3load();arvores(THREE,sc,P3,VE,'terreno/r3_arvores.json?v94b').then(g=>{window._arv=g}).catch(e=>console.warn('árvores',e));sc.scale.y=VE;resize()})();return ready}
 function vis(){const o=window._lay?window._lay():{road:true,trj:true};if(ROAD3)ROAD3.visible=!!o.road;if(TRJ3)TRJ3.visible=!!o.trj}
 window._r3vis=()=>{if(ready)vis()};window._r3tex=async()=>{if(!TERR)return;TERR.material.map=await window._r3ld(window._base?window._base():'dgt');TERR.material.needsUpdate=true};
 function notes(){mk.forEach(m=>{sc.remove(m);m.material&&m.material.map&&m.material.map.dispose()});mk=[];const D=_v.D;
@@ -473,16 +476,16 @@ function notes(){mk.forEach(m=>{sc.remove(m);m.material&&m.material.map&&m.mater
 function resize(){if(!ren)return;const w=v3.clientWidth||600,h=v3.clientHeight||400;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 function place(s){if(!car)return;const D=_v.D,i=Math.max(0,Math.min(D.xy.length-2,s/2)),i0=Math.floor(i),f=i-i0,A=D.xy[i0],B=D.xy[i0+1];const X=A[0]+(B[0]-A[0])*f,Y=A[1]+(B[1]-A[1])*f;
  const v=P3(X,Y,0);car.position.set(v.x,v.y,v.z);car.scale.set(1,1/VE,1);   // no chão: a cena já multiplica a altura por VE
- const P0=D.xy[Math.max(0,i0-2)],P1=D.xy[Math.min(D.xy.length-1,i0+3)];car.rotation.y=Math.atan2(P1[0]-P0[0],-(P1[1]-P0[1]));
+ const pt=j=>{j=Math.max(0,Math.min(D.xy.length-1.001,j));const a=Math.floor(j),u=j-a,Pa=D.xy[a],Pb=D.xy[a+1];return [Pa[0]+(Pb[0]-Pa[0])*u,Pa[1]+(Pb[1]-Pa[1])*u]};const P0=pt(i-2),P1=pt(i+3);car.rotation.y=Math.atan2(P1[0]-P0[0],-(P1[1]-P0[1]));
  if(isJogo()){car.rotation.order='YXZ';const dd=Math.hypot(P1[0]-P0[0],P1[1]-P0[1])||1;car.rotation.x=-Math.atan2(hz(P1[0],P1[1])-hz(P0[0],P0[1]),dd);if(LZ)LZ.seguir(car.position);
   if(PO){const t=performance.now(),pv=window._jv||{};let sp=0;if(pv.t&&t>pv.t&&t-pv.t<250)sp=Math.min(45,Math.hypot(v.x-pv.x,v.z-pv.z)/((t-pv.t)/1000));window._jv={x:v.x,z:v.z,t,sp:sp*.6+(pv.sp||0)*.4};PO.estado(v,car.rotation.y,window._jv.sp)}}   // v82: carro inclina com a encosta, sombra e poeira
- if(follow&&on){const Q0=D.xy[Math.max(0,i0-3)],Q1=D.xy[Math.min(D.xy.length-1,i0+8)];chase(car.getWorldPosition(new THREE.Vector3()),Q1[0]-Q0[0],Q1[1]-Q0[1])}}
-function chase(p,dx,dy){const l=Math.hypot(dx,dy)||1,ux=dx/l,uz=-dy/l;
+ if(follow&&on){const Q0=pt(i-3),Q1=pt(i+8);chase(car.getWorldPosition(new THREE.Vector3()),Q1[0]-Q0[0],Q1[1]-Q0[1])}}
+function chase(p,dx,dy){const l=Math.hypot(dx,dy)||1;let ux=dx/l,uz=-dy/l;const pv=window._cdir;if(pv){ux=pv[0]+(ux-pv[0])*.12;uz=pv[1]+(uz-pv[1])*.12;const m=Math.hypot(ux,uz)||1;ux/=m;uz/=m}window._cdir=[ux,uz];
  ctl.target.set(p.x+ux*25,p.y+2,p.z+uz*25);cam.position.set(p.x-ux*30,p.y+12,p.z-uz*30);ctl.update()}
 window._r3on=()=>on;window._r3dbg=()=>({cam,car,mk,ctl,ren,THREE,setFollow:f=>{follow=f}});window._r3reset=()=>{follow=true;$('fol').classList.add('on');place(lastS)};
-function anim(){if(!on)return;requestAnimationFrame(anim);ctl.update();if(PO)PO.tick();ren.render(sc,cam)}
+function anim(){if(!on)return;requestAnimationFrame(anim);ctl.update();if(window._arv&&car)window._arv.userData.ocultar(cam.position,car.position);if(PO)PO.tick();ren.render(sc,cam)}
 async function open3(){on=true;v3.style.display='block';const cb=document.getElementById('crb');if(cb)cb.parentElement.style.display='none';$('b3d').classList.add('on');await init();resize();notes();vis();follow=true;$('fol').classList.add('on');lastS=_v.sOfT();place(lastS);anim()}
-function close3(){on=false;v3.style.display='none';const cb=document.getElementById('crb');if(cb)cb.parentElement.style.display='';$('b3d').classList.remove('on')}
+function close3(){on=false;v3.style.display='none';window._cdir=null;try{const mp=_v.map;if(mp.setPitch)mp.setPitch(0);}catch(x){}const cb=document.getElementById('crb');if(cb)cb.parentElement.style.display='';$('b3d').classList.remove('on')}
 $('b3d').onclick=()=>on?close3():open3();$('x3').onclick=close3;
 $('fol').onclick=e=>{follow=!follow;e.target.classList.toggle('on',follow)};
 $('vt').onclick=()=>{VE=VE>=2.8?1:VE+.7;$('vt').textContent='Exagerar relevo ×'+String(VE).replace('.',',');sc.scale.y=VE;notes();place(lastS)};
