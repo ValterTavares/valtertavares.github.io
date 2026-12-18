@@ -396,7 +396,7 @@ if(D.sim&&D.sim.items){$('mov').style.display='grid';schedule();drawEdit();listE
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
-import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';import {GLTFLoader} from './lib/GLTFLoader.js';import {applyLivery} from './lib/livery.js';
+import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';import {GLTFLoader} from './lib/GLTFLoader.js';import {applyLivery} from './lib/livery.js?v77';
 // v67: carro (X3 simplificado) assente no chão; números escondidos atrás do relevo; Estrada/Trajectória ligam e desligam também no 3D; céu; estrada como faixa colada ao terreno
 const $=id=>document.getElementById(id);let TEX={},TERR=null,ready=null,on=false,sc,cam,ren,ctl,info,Z,cx,cy,zm,car,mk=[],follow=true,VE=1.4,lastS=0,ROAD3=null,TRJ3=null;
 const v3=document.createElement('div');v3.id='v3';$('map').appendChild(v3);
