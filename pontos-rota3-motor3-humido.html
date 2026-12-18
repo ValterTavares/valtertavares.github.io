@@ -71,6 +71,8 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 .spk.ed{box-shadow:0 0 0 3px #38d27a}.spk.rep{background:#8a9097}.spk{cursor:grab}
 @media (min-width:900px){#el{max-height:calc(100dvh - 500px);min-height:140px;overflow:auto}}
 #el li.play{background:#16301f;color:var(--ink)}
+#el li{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:6px 6px}#el li .nn{flex:0 0 26px;text-align:center;font:700 12px/20px Barlow;background:#2a3b63;color:#fff;border-radius:10px}#el li .tx{flex:1;color:var(--ink)}#el li .km{color:var(--mut);font-size:12px}#el li .det{flex-basis:100%;padding-left:34px;color:var(--mut)}#el li .jb{margin-left:34px}#el li:not(.cur) .det,#el li:not(.cur) .jb{display:none}
+#ep .ctl button{min-height:30px;font-size:13px;padding:2px 4px}#mov button{min-height:36px!important;font-size:15px!important}#sset{margin-top:8px;font-size:13px;color:var(--mut)}
 #sl{max-height:13vh;overflow:auto;margin:8px 0 0;padding:0;list-style:none;font-size:14px}
 #sl li{padding:4px 6px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--mut)}
 #sl li.cur{background:#1b2a4a;color:var(--ink)}#sl li.late b{color:var(--warn)}#sl li.lost b{color:var(--acc)}
@@ -83,7 +85,7 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
 .npop .leaflet-popup-content-wrapper{background:#14171a;color:#fff;border:1px solid #3b6fd8}.npop .leaflet-popup-tip{background:#14171a}.npop .leaflet-popup-content{margin:8px 12px;font:600 13px Barlow,sans-serif}#v3{position:absolute;inset:0;z-index:600;display:none;background:#9fb4c8}#v3 canvas{display:block}#v3 .hud{position:absolute;left:8px;top:8px;display:flex;gap:6px;z-index:2}#v3 .hud button{padding:6px 10px;border-radius:8px;border:1px solid #3b6fd8;background:#14171a;color:#fff;font:600 13px Barlow}#v3 .hud button.on{background:#ffc83d;color:#111}#el li small,#el li .jb{display:none}#el li.cur small,#el li.play small{display:block}#el li.cur .jb{display:inline-block}#el li{padding:4px 6px}#stk{position:sticky;top:0;z-index:5;background:#0b0c0d;padding-bottom:4px;box-shadow:0 -14px 0 #0b0c0d}@media(max-width:700px){body{grid-template-rows:auto minmax(0,1fr) minmax(0,38dvh)}#stk .ctl button{padding:3px 6px;font-size:13px;min-height:30px}#stk .sn{font-size:21px!important;line-height:1.1;margin:2px 0}#scad{display:none}#stk .kpi{margin:0}#stk .kpi b{font-size:24px!important}#sscr{margin:2px 0}.ctx{display:none}#el li{font-size:15px}}@media(max-width:700px){#chbox{display:none!important}}</style>
 </head>
 <body>
-<div class="bar"><b>Rota 3 — motor v3 · pontos de leitura <small style="color:#9aa0a6;font:600 11px Barlow">v88</small></b>
+<div class="bar"><b>Rota 3 — motor v3 · pontos de leitura <small style="color:#9aa0a6;font:600 11px Barlow">v89</small></b>
 <span id="cnd"></span><button id="rel" title="Pinta o traçado pela inclinação e mostra a altitude no gráfico">⛰ Relevo</button><button id="rot">Norte ↑</button><button id="cadb">📒 Caderno A4</button><button id="sat">Mapa</button><button id="copy" hidden>Copiar resumo</button><button id="reset" hidden>Reiniciar</button></div>
 <div id="mapcol"><div id="map" style="position:relative"><button id="rotl" class="rb" title="Rodar o mapa para a esquerda" style="top:50px">⟲</button><button id="rotr" class="rb" title="Rodar o mapa para a direita" style="top:90px">⟳</button><button id="rset" class="rb" title="Repor a vista do mapa (troço todo, norte para cima)" style="top:130px">⌖</button><div id="mov" style="display:none;position:absolute;left:8px;right:8px;bottom:26px;z-index:950;gap:8px;grid-template-columns:repeat(6,1fr)"><button id="sprv" title="Nota anterior">◀ nota</button><button id="sp1" title="Pausa / continuar">⏸</button><button id="snxt" title="Nota seguinte">nota ▶</button><button id="hn" title="A próxima nota passa a começar onde o carro está">📍 Nota aqui</button><button id="hr" title="A próxima repetição passa a começar onde o carro está">↻ Repetição aqui</button></div><div id="cdo" style="display:none;position:absolute;inset:0;z-index:960;pointer-events:none;align-items:center;justify-content:center;font:800 min(42vw,240px)/1 'Barlow Condensed',sans-serif;color:#fff;text-shadow:0 0 6px #000,0 0 28px #000"></div><div id="north" title="Norte" style="position:absolute;right:10px;top:10px;z-index:900;width:34px;height:34px;border-radius:50%;background:rgba(11,12,13,.8);color:#fff;font:800 14px/34px Barlow;text-align:center;pointer-events:none">N<span style="position:absolute;left:50%;top:-2px;transform:translateX(-50%);color:#ff4b3e;font-size:12px">▲</span></div></div>
 <div id="chbox"><div id="chh"><b>Velocidade e travagem</b><span id="chl">azul = nota (início da voz) · branco = entrada · vermelho = a travar · cinzento = altitude</span><button id="chtog" title="Recolher / abrir o gráfico">▾</button></div><canvas id="chart" style="touch-action:none"></canvas></div></div>
@@ -93,14 +95,15 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
  <div class="kpi"><span><b id="sv">0</b> km/h</span><span>km <b id="skm">0,00</b></span><span id="ssl" style="color:var(--mut)"></span><span id="snx" style="color:var(--mut)"></span></div>
  <input type="range" id="sscr" min="0" max="1000" value="0" aria-label="Posição no percurso"></div>
  <div class="row" style="grid-template-columns:1fr;margin-top:6px"><button id="ecopy">Copiar resumo</button></div>
- <div class="ctx" style="margin-top:6px">Pausa onde queres ouvir a nota e toca «Nota aqui» (no mapa), ou arrasta a <b style="color:#7db4ff">bolinha azul</b> no mapa (cinzenta = repetição). Botão «Trajectória»: faixa rosa = carro na trajectória (largura real); cada nota começa na bola azul numerada e acaba na etiqueta vermelha «fim» (aparece na nota escolhida ou a tocar).  <span id="edn"></span></div>
+ <div hidden><span id="edn"></span></div>
+
+ <ul id="el"></ul>
  <details id="sset"><summary>⚙ Ritmo da voz</summary>
  <label>Ritmo normal da voz <input type="range" id="spac" min="0.8" max="1.8" step="0.1" value="1.5" style="flex:1"><output id="spaco">1,5×</output></label>
  <label><input type="checkbox" id="svoz" checked> Ouvir a voz (só a 1×)</label>
  <label>Adiantar a voz <input type="range" id="sadv" min="1" max="3" step="0.05" value="1" style="flex:1"><output id="sadvo">0,00 s</output></label>
  <div style="font-size:13px">A página já adianta a voz o atraso que mede no teu computador (<span id="slat">0,25</span> s). Aumenta aqui se o som ainda chegar depois (pex bluetooth).</div>
  </details>
- <ul id="el"></ul>
 </section>
 
 <div id="cadv" hidden><div id="cadbar"><b>Caderno A4</b><button id="cadp">🖨 Imprimir / guardar PDF</button><button id="cadx">✕ Fechar</button></div><div id="cadw"><iframe id="cadf" title="Caderno A4"></iframe></div></div>
@@ -369,9 +372,10 @@ function drawEdit(){if(EL)map.removeLayer(EL);EL=L.layerGroup().addTo(map);if(wi
   m.on('dragend',()=>{const s=nearestS(m.getLatLng());OV[e.key]=sch(s);saveOV();selK=-1;redo();toast('Ponto movido para o km '+km(s))})})}
 function listEdit(){const ed=EV.filter(e=>e.ed).length;$('edn').textContent=(ed?`(${ed} de ${EV.length} movidos`:'(')+(JN.length?`${ed?' · ':''}${JN.length} unidas com «para»)`:ed?')':'');if($('edn').textContent==='(')$('edn').textContent='';
  let firstCall=true;
- $('el').innerHTML=EV.map((e,k)=>{const ent=e.items[0].s;const m=e.rep?'repetição':`entrada km ${km(ent)} · começa a ${Math.round(ent-hS(e))} m da entrada · ${Math.round(vAt(hS(e)))} km/h`;
+ let nN=0;$('el').innerHTML=EV.map((e,k)=>{const ent=e.items[0].s;const m=e.rep?'repetição':`entrada km ${km(ent)} · começa a ${Math.round(ent-hS(e))} m da entrada · ${Math.round(vAt(hS(e)))} km/h`;
   const canJ=!e.rep&&!firstCall;if(!e.rep)firstCall=false;const canD=!!e.rep;
-  let h=`<li data-k="${k}" class="${e.ed?'ed':''}${e.late&&!e.ed?' late':''}${k===selK?' cur':''}"><b>${e.ed?'✎ ':''}km ${km(hS(e))}</b> ${esc(e.txt.replace(/\s*\|\s*/g,', '))}<br><small>${m}${e.ed?` · modelo km ${km(e.m0)}`:''}</small>${canJ?`<br><button class="jb" data-j="${e.key}">⛓ unir à anterior com «para»</button>`:''}${canD?`<br><button class="jb" data-d="${e.key}">✕ apagar repetição</button>`:''}</li>`;
+  if(!e.rep)nN++;const cur=k===selK;
+  let h=`<li data-k="${k}" title="${m}" class="${e.ed?'ed':''}${e.late&&!e.ed?' late':''}${cur?' cur':''}"><span class="nn">${e.rep?'↻':nN}</span><span class="tx">${e.ed?'✎ ':''}${esc(e.txt.replace(/\s*\|\s*/g,', '))}</span><span class="km">${km(hS(e))}</span>${`<small class="det">${m}${e.ed?` · modelo km ${km(e.m0)}`:''}</small>`}${canJ?`<button class="jb" data-j="${e.key}">⛓ unir à anterior com «para»</button>`:''}${canD?`<button class="jb" data-d="${e.key}">✕ apagar repetição</button>`:''}</li>`;
   JN.filter(j=>j.head===e).forEach(j=>{h+=`<li class="jn" data-k="${k}"><b>↳ unida</b> ${esc(j.e.items.map(u=>u.say).join(' '))} <small>(entrada km ${km(j.e.items[0].s)})</small><br><button class="jb" data-j="${j.e.key}">↯ separar</button></li>`});
   return h}).join('')}
 window._selNote=k=>{jump(EV[k].t0-ADV+.05);selEdit(k,false)};
@@ -399,7 +403,7 @@ if(D.sim&&D.sim.items){$('mov').style.display='grid';schedule();drawEdit();listE
 </script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
-import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';import {GLTFLoader} from './lib/GLTFLoader.js';import {applyLivery} from './lib/livery.js?v77';import {suavizar,ceu,luz,poeira} from './lib/jogo.js?v88';
+import * as THREE from 'three';import {OrbitControls} from './lib/OrbitControls.js';import {GLTFLoader} from './lib/GLTFLoader.js';import {applyLivery} from './lib/livery.js?v77';import {suavizar,ceu,luz,poeira} from './lib/jogo.js?v89';
 // v67: carro (X3 simplificado) assente no chão; números escondidos atrás do relevo; Estrada/Trajectória ligam e desligam também no 3D; céu; estrada como faixa colada ao terreno
 const $=id=>document.getElementById(id);const isJogo=()=>{try{return !!(_v.D.cond&&['seco','humido','molhado'].includes(_v.D.cond.cur))}catch(e){return false}};let JG=null,LZ=null,PO=null;let TEX={},TERR=null,ready=null,on=false,sc,cam,ren,ctl,info,Z,cx,cy,zm,car,mk=[],follow=true,VE=1.4,lastS=0,ROAD3=null,TRJ3=null;
 const v3=document.createElement('div');v3.id='v3';$('map').appendChild(v3);
