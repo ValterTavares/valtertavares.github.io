@@ -99,7 +99,7 @@ textarea{width:100%;margin-top:8px;font:16px Barlow;color:var(--ink);background:
  <ul id="el"></ul>
  <details id="sset"><summary>⚙ Ritmo da voz</summary>
  <label>Ritmo normal da voz <input type="range" id="spac" min="0.8" max="1.8" step="0.1" value="1.5" style="flex:1"><output id="spaco">1,5×</output></label>
- <label><input type="checkbox" id="svoz" checked> Ouvir a voz (só a 1×)</label>
+ <label><input type="checkbox" id="svoz" checked> Ouvir a voz (só a 1×)</label> <label title="Voz gravada com sotaque de Portugal (Piper); sem ela usa a voz do sistema"><input type="checkbox" id="svozh" checked> Voz humana</label>
  <label>Adiantar a voz <input type="range" id="sadv" min="1" max="3" step="0.05" value="1" style="flex:1"><output id="sadvo">0,00 s</output></label>
  <div style="font-size:13px">A página já adianta a voz o atraso que mede no teu computador (<span id="slat">0,25</span> s). Aumenta aqui se o som ainda chegar depois (pex bluetooth).</div>
  </details>
@@ -201,6 +201,7 @@ const sOfT=t=>{if(t<=0)return 0;if(t>=TT[N-1])return TOT;let a=0,b=N-1;while(b-a
 const ptw=t=>{const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezasseis','dezassete','dezoito','dezanove'],Tn=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],H=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
  const w=n=>{if(n<20)return U[n];if(n<100)return Tn[Math.floor(n/10)]+(n%10?' e '+U[n%10]:'');if(n===100)return 'cem';if(n<1000)return H[Math.floor(n/100)]+(n%100?' e '+w(n%100):'');return String(n)};
  return String(t).replace(/\b\d{1,3}\b/g,m=>w(+m))};
+window._ptw=ptw;
 let RATE=1.5,VM=60;const rateAt=s=>Math.max(.8,Math.min(2.4,RATE*vAt(s)/VM));   // normal pace is for the average speed; faster car → faster voice
 const dur=(txt,s)=>0.075*ptw(txt).replace(/\s*\|\s*/g,' ').length/rateAt(s)+(/\|/.test(txt)?0.3:0)+0.2;
 let EV=[];window._evg=()=>EV;const OVK='verif-voz-rota1-molhado';let OV={};try{OV=JSON.parse(localStorage.getItem(OVK))||{}}catch(e){}
@@ -267,11 +268,19 @@ const carBr=s=>-hd(Math.max(0,s-4),Math.min(TOT,s+16));
 $('rot').onclick=()=>{drive=!drive;try{localStorage.setItem('verif-rot',drive?'1':'0')}catch(e){}$('rot').textContent=drive?'Norte ↑':'Condução';if(drive){bAvg=carBr(sOfT(tsim));setBr(bAvg)}else{bAvg=0;setBr(0)}dirty=true};
 let LAT=.25,ADV=1;try{LAT=+localStorage.getItem('verif-lat')||.25;ADV=Math.max(1,+localStorage.getItem('verif-adv')||1)}catch(e){}
 const lead=()=>Math.max(0,Math.min(4,LAT+ADV));
-function sayNow(text,rate,onstart){const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=rate;const t0=performance.now();u.onstart=()=>{const m=(performance.now()-t0)/1000;LAT=Math.max(0,Math.min(1.2,.6*LAT+.4*m));try{localStorage.setItem('verif-lat',LAT)}catch(e){}if(onstart)onstart()};if(onstart)u.onerror=onstart;speechSynthesis.speak(u)}
+// v99 voz humana (Piper, pt-PT): áudio gerado antes, por frase (voz/manifesto). A velocidade continua dinâmica:
+// a página pede um ritmo (velocidade do carro × urgência) e o áudio toca mais depressa ou devagar sem mudar o tom.
+// Frase sem áudio (pex juntada à mão) → voz do sistema.
+let VZ=null,AQ=[],AU=null;fetch('voz/'+location.pathname.split('/').pop().replace(/\.html$/,'')+'.json?v'+Date.now()%1e5).then(r=>r.ok?r.json():null).then(j=>{VZ=j}).catch(()=>{});
+const vzPlay=()=>{if(AU||!AQ.length)return;const [f,pr,os]=AQ.shift();AU=new Audio('voz/piper/'+f);AU.preservesPitch=true;AU.mozPreservesPitch=true;AU.webkitPreservesPitch=true;AU.playbackRate=pr;
+ AU.onplaying=()=>{if(os)os()};AU.onended=AU.onerror=()=>{AU=null;vzPlay()};AU.play().catch(()=>{AU=null;vzPlay()})};
+const vzStop=()=>{AQ=[];if(AU){try{AU.pause()}catch(e){}AU=null}};window._vz=()=>({VZ,AU});window._say=(t,r)=>sayNow(t,r,null);
+function sayNow(text,rate,onstart){if($('svozh')&&$('svozh').checked&&VZ&&VZ[text]){const v=VZ[text];let f=v[0],c=v[1];if(v[2]&&13.33*rate/c>1.6){f=v[2];c=v[3]}const pr=Math.max(.7,Math.min(2.2,13.33*rate/c));AQ.push([f,pr,onstart]);vzPlay();return}
+ const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=rate;const t0=performance.now();u.onstart=()=>{const m=(performance.now()-t0)/1000;LAT=Math.max(0,Math.min(1.2,.6*LAT+.4*m));try{localStorage.setItem('verif-lat',LAT)}catch(e){}if(onstart)onstart()};if(onstart)u.onerror=onstart;speechSynthesis.speak(u)}
 let cd=null;const CDW=[[0,'dez','10'],[5,'cinco','5'],[6,'quatro','4'],[7,'três','3'],[8,'dois','2'],[9,'um','1'],[10,'vai','VAI']];
 let cdTm=0;function cdHide(){clearTimeout(cdTm);$('cdo').style.display='none'}
 function cdShow(x){if(x[2]==='VAI')cd=null;const o=$('cdo');o.textContent=x[2];o.style.display='flex';clearTimeout(cdTm);if(x[2]==='VAI')cdTm=setTimeout(cdHide,1000);$('sn').textContent=x[2];$('sn').className='sn';$('scad').textContent=x[2]==='VAI'?'':'Contagem para o arranque'}
-function cdSay(x){if($('svoz').checked&&'speechSynthesis' in window){try{let done=false;const go=()=>{if(!done){done=true;cdShow(x)}};if(window._cdp)window._cdp();window._cdp=()=>{done=true};setTimeout(go,x[2]==='VAI'?2500:1500);try{speechSynthesis.cancel()}catch(e){}sayNow(x[1],1,go);return}catch(e){}}cdShow(x)}   // the screen shows the number when the sound starts
+function cdSay(x){if($('svoz').checked&&'speechSynthesis' in window){try{let done=false;const go=()=>{if(!done){done=true;cdShow(x)}};if(window._cdp)window._cdp();window._cdp=()=>{done=true};setTimeout(go,x[2]==='VAI'?2500:1500);try{(vzStop(),speechSynthesis.cancel())}catch(e){}sayNow(x[1],1,go);return}catch(e){}}cdShow(x)}   // the screen shows the number when the sound starts
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing){if(cd){cd.t+=dt;while(cd&&cd.i<CDW.length&&cd.t>=CDW[cd.i][0]-($('svoz').checked?lead():0)){const x=CDW[cd.i];cd.i++;cdSay(x)}}else{tsim+=dt*mult;if(tsim>=TT[N-1]){tsim=TT[N-1];setPlay(false)}}dirty=true}
  if(dirty){dirty=false;render()}raf=requestAnimationFrame(frame)}
 function carScr(s){const im=document.getElementById('carimg'),car=document.getElementById('car');if(!im||!car||!carM)return;try{const s0=Math.max(0,Math.min(TOT-3.6,s-1.8)),a=atI(s0),b=atI(s0+3.6),la=(a[0]+b[0])/2,kx=Math.cos(la*Math.PI/180)*111320,ky=110540,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,l=Math.hypot(dx,dy)||1,nx=-dy/l*1.02,ny=dx/l*1.02,c=[la,(a[1]+b[1])/2];
@@ -293,14 +302,14 @@ function render(){const s=sOfT(tsim),p=atI(s),v=vAt(s);window._curS=s;if(window.
   const ls=EV[k].items.map(x=>NL[x.n]).filter((x,i,a)=>x&&a.indexOf(x)===i);$('scad').textContent=ls.length?'No caderno: '+ls.join(' · '):''}
  else if(!cd&&$('sn').textContent!=='VAI')$('sn').className='sn off';
  const kv=cd?-1:EV.findIndex(e=>tsim>=e.t0-lead()&&tsim<=e.t1);
- if(kv>=0&&kv!==spoken){spoken=kv;if(playing&&$('svoz').checked&&mult===1&&'speechSynthesis' in window){try{speechSynthesis.cancel();EV[kv].txt.split('|').forEach((x,i)=>sayNow(ptw(x.trim()),EV[kv].rate,null))}catch(e){}}}
+ if(kv>=0&&kv!==spoken){spoken=kv;if(playing&&$('svoz').checked&&mult===1&&'speechSynthesis' in window){try{(vzStop(),speechSynthesis.cancel());EV[kv].txt.split('|').forEach((x,i)=>sayNow(ptw(x.trim()),EV[kv].rate,null))}catch(e){}}}
  if(k>=0){evCur=k;showEnd(k)}
  const nx=EV.find(e=>!e.rep&&e.items[0].s>s-3);
  {const ce=(k>=0&&!EV[k].rep)?EV[k]:nx;const dd=ce?Math.round((ce.items[0].s-s)/10)*10:0;$('snx').textContent=!ce?'fim do troço':dd>0?`curva desta nota a ${dd} m`:'na curva desta nota'}
  const want=k>=0?k:(nx?EV.indexOf(nx):-1);
  if(want!==lastWant){lastWant=want;document.querySelectorAll('#el li.play').forEach(l=>l.classList.remove('play'));const el=want>=0&&document.querySelector(`#el li[data-k="${want}"]:not(.jn)`);if(el){el.classList.add('play');if(playing){const Lb=$('el');if(Lb.scrollHeight>Lb.clientHeight)Lb.scrollTop=Math.max(0,el.offsetTop-Lb.offsetTop-8)}}}}
-function setPlay(b){if(b&&!playing&&tsim<=.05){cd={t:0,i:0}}if(!b){cd=null;cdHide()}if(b&&!playing){if(map.getZoom()<17.5)map.setView(at(sOfT(tsim)),18,{animate:false});if(drive){bAvg=carBr(sOfT(tsim));setBr(bAvg)}}playing=b;rotGest(b);$('sp1').textContent=b?'⏸':'▶';if(!b&&'speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){};dirty=true}
-function jump(t){cd=null;cdHide();if(typeof spoken!=='undefined')spoken=-1;try{speechSynthesis.cancel()}catch(x){}tsim=Math.max(0,Math.min(TT[N-1],t));if(drive){bAvg=carBr(sOfT(tsim));setBr(bAvg)}spoken=-1;evCur=-1;lastWant=-1;if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){};dirty=true}
+function setPlay(b){if(b&&!playing&&tsim<=.05){cd={t:0,i:0}}if(!b){cd=null;cdHide()}if(b&&!playing){if(map.getZoom()<17.5)map.setView(at(sOfT(tsim)),18,{animate:false});if(drive){bAvg=carBr(sOfT(tsim));setBr(bAvg)}}playing=b;rotGest(b);$('sp1').textContent=b?'⏸':'▶';if(!b&&'speechSynthesis' in window)try{(vzStop(),speechSynthesis.cancel())}catch(e){};dirty=true}
+function jump(t){cd=null;cdHide();if(typeof spoken!=='undefined')spoken=-1;try{(vzStop(),speechSynthesis.cancel())}catch(x){}tsim=Math.max(0,Math.min(TT[N-1],t));if(drive){bAvg=carBr(sOfT(tsim));setBr(bAvg)}spoken=-1;evCur=-1;lastWant=-1;if('speechSynthesis' in window)try{(vzStop(),speechSynthesis.cancel())}catch(e){};dirty=true}
 const noteEv=()=>EV.map((e,k)=>k).filter(k=>!EV[k].rep&&!EV[k].lost);
 $('snxt').onclick=()=>{const nk=noteEv().find(k=>EV[k].t0-ADV>tsim+.3);if(nk!=null){jump(EV[nk].t0-ADV+.05);selEdit(nk,true)}};
 $('sprv').onclick=()=>{const ks=noteEv();let c=-1;ks.forEach(k=>{if(EV[k].t0-ADV<=tsim-.3)c=k});const pk=c>=0&&(tsim-(EV[c].t0-ADV)>2.5)?c:ks[ks.indexOf(c)-1];if(pk!=null&&pk>=0){jump(EV[pk].t0-ADV+.05);selEdit(pk,true)}else jump(0)};
