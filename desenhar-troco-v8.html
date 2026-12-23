@@ -197,13 +197,13 @@ document.getElementById('bGpx').onclick=()=>{const T=todos(),n=st.nome||'troco';
  a.download=(n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]/g,'').trim()||'troco')+'.gpx';a.click();msg('GPX guardado')};
 document.getElementById('bPrep').onclick=()=>{if(st.wp.length<2){msg('Desenha primeiro o troço');return}
  const T=todos(),km=(len(T)/1000).toFixed(2).replace('.',',');
- pop(`<h3>Preparar troço${st.nome?' «'+esc(st.nome)+'»':''} · ${km} km</h3><small>Neste protótipo só se mostra o que a app vai fazer sozinha:</small>
+ pop(`<h3>Preparar troço${st.nome?' «'+esc(st.nome)+'»':''} · ${km} km</h3><small><b>Hoje:</b> carrega em «Guardar GPX» e envia o ficheiro no chat do Roadbook; a rota aparece depois na página «Rotas». O que se segue é o que a futura app de PC fará sozinha:</small>
  <div class="it">1. Descarrega o LiDAR só do corredor do troço (pedido o teu login na DGT uma vez)</div>
  <div class="it">2. Busca a ortofoto 2025 do corredor pelo serviço público da DGT (sem login)</div>
  <div class="it">3. Calcula bermas, relevo, linha de corrida, velocidades e notas</div>
  <div class="it">4. Abre a página de validação: ortofoto DGT, LiDAR, 3D com LiDAR, simulação e caderno A4</div>`)};
 document.getElementById('bAbr').onclick=()=>document.getElementById('fGpx').click();
-document.getElementById('fGpx').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();
+document.getElementById('fGpx').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=f.text0||await f.text();
  const x=new DOMParser().parseFromString(t,'application/xml');
  let P=[...x.querySelectorAll('trkpt,rtept')].map(q=>[+(+q.getAttribute('lat')).toFixed(6),+(+q.getAttribute('lon')).toFixed(6)]);
  if(P.length<2){msg('Este GPX não tem percurso');return}
@@ -218,6 +218,8 @@ document.getElementById('fGpx').onchange=async e=>{const f=e.target.files[0];if(
  else{let cur=[P[0]],acc=0;
   for(let i=1;i<P.length;i++){acc+=dist(P[i-1],P[i]);cur.push(P[i]);if(acc>=300||i==P.length-1){st.wp.push(P[i]);st.seg.push({modo:'cola',pts:cur});cur=[P[i]];acc=0}}}
  fim();map.fitBounds(L.polyline(P).getBounds(),{padding:[30,30]});msg('GPX aberto: '+st.wp.length+' pontos editáveis');e.target.value=''};
+// abrir uma rota pelo endereço (vem da página «Rotas»): desenhar-troco-v8.html?gpx=gpx/rota1-desenho.gpx
+{const q=new URLSearchParams(location.search).get('gpx');if(q&&/^gpx\/[\w-]+\.gpx$/.test(q))fetch(q).then(r=>r.ok?r.text():Promise.reject()).then(t=>document.getElementById('fGpx').onchange({target:{files:[{text0:t,name:q.split('/').pop()}],value:''}}),()=>msg('Não consegui abrir essa rota'))}
 // --- barra de validação ---
 const popEl=document.getElementById('pop'),popc=document.getElementById('popc');
 const pop=h=>{popc.innerHTML=h+'<div class="row" style="justify-content:flex-end"><button id="pFe">Fechar</button></div>';popEl.style.display='flex';document.getElementById('pFe').onclick=()=>popEl.style.display='none'};
