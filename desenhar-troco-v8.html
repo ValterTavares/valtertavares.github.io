@@ -219,7 +219,10 @@ document.getElementById('fGpx').onchange=async e=>{const f=e.target.files[0];if(
   for(let i=1;i<P.length;i++){acc+=dist(P[i-1],P[i]);cur.push(P[i]);if(acc>=300||i==P.length-1){st.wp.push(P[i]);st.seg.push({modo:'cola',pts:cur});cur=[P[i]];acc=0}}}
  fim();map.fitBounds(L.polyline(P).getBounds(),{padding:[30,30]});msg('GPX aberto: '+st.wp.length+' pontos editáveis');e.target.value=''};
 // abrir uma rota pelo endereço (vem da página «Rotas»): desenhar-troco-v8.html?gpx=gpx/rota1-desenho.gpx
-{const q=new URLSearchParams(location.search).get('gpx');if(q&&/^gpx\/[\w-]+\.gpx$/.test(q))fetch(q).then(r=>r.ok?r.text():Promise.reject()).then(t=>document.getElementById('fGpx').onchange({target:{files:[{text0:t,name:q.split('/').pop()}],value:''}}),()=>msg('Não consegui abrir essa rota'))}
+{const q=new URLSearchParams(location.search).get('gpx');if(q&&/^gpx\/[\w-]+\.gpx$/.test(q))fetch(q).then(r=>r.ok?r.text():Promise.reject()).then(async t=>{const nv=(t.match(/<name>([^<]*)<\/name>/)||[])[1]||'';
+  // não substitui às escondidas um desenho que esteja a meio: pergunta, e guarda o anterior
+  if(st.wp.length>1&&st.nome!==nv){if(!confirm('Tens um desenho aberto nesta página'+(st.nome?' («'+st.nome+'»)':'')+', com '+st.wp.length+' pontos.\nAbrir «'+nv+'» substitui-o. Continuar?')){history.replaceState(null,'',location.pathname);return}try{localStorage.setItem(VER+'-anterior',JSON.stringify(st))}catch(e){}}
+  await document.getElementById('fGpx').onchange({target:{files:[{text0:t,name:q.split('/').pop()}],value:''}});setTimeout(()=>map.fitBounds(L.polyline(todos()).getBounds(),{padding:[30,30],animate:false}),800)},()=>msg('Não consegui abrir essa rota'))}
 // --- barra de validação ---
 const popEl=document.getElementById('pop'),popc=document.getElementById('popc');
 const pop=h=>{popc.innerHTML=h+'<div class="row" style="justify-content:flex-end"><button id="pFe">Fechar</button></div>';popEl.style.display='flex';document.getElementById('pFe').onclick=()=>popEl.style.display='none'};
