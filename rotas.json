@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "rotas": [
+  {
+   "n": 1,
+   "nome": "Rota 1",
+   "km": "3,14",
+   "notas": 27,
+   "t": [
+    "2:37",
+    "2:50",
+    "3:04"
+   ],
+   "ver": "v142",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota1-seco.html",
+    "ver-rota1-humido.html",
+    "ver-rota1-molhado.html",
+    "voz-rota1-seco.html",
+    "voz-rota1-humido.html",
+    "voz-rota1-molhado.html",
+    "gpx/rota1-desenho.gpx",
+    "gpx/rota1-trajectoria.gpx",
+    "cadernos/caderno-rota1.pdf"
+   ]
+  },
+  {
+   "n": 2,
+   "nome": "Rota 2",
+   "km": "5,67",
+   "notas": 46,
+   "t": [
+    "4:18",
+    "4:39",
+    "5:03"
+   ],
+   "ver": "v142",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota2-seco.html",
+    "ver-rota2-humido.html",
+    "ver-rota2-molhado.html",
+    "voz-rota2-seco.html",
+    "voz-rota2-humido.html",
+    "voz-rota2-molhado.html",
+    "gpx/rota2-desenho.gpx",
+    "gpx/rota2-trajectoria.gpx",
+    "cadernos/caderno-rota2.pdf"
+   ]
+  },
+  {
+   "n": 3,
+   "nome": "Rota 3",
+   "km": "5,20",
+   "notas": 52,
+   "t": [
+    "4:37",
+    "4:59",
+    "5:25"
+   ],
+   "ver": "v142",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota3-seco.html",
+    "ver-rota3-humido.html",
+    "ver-rota3-molhado.html",
+    "voz-rota3-seco.html",
+    "voz-rota3-humido.html",
+    "voz-rota3-molhado.html",
+    "gpx/rota3-desenho.gpx",
+    "gpx/rota3-trajectoria.gpx",
+    "cadernos/caderno-rota3.pdf"
+   ]
+  },
+  {
+   "n": 4,
+   "nome": "Rota 4",
+   "km": "1,54",
+   "notas": 16,
+   "t": [
+    "1:19",
+    "1:26",
+    "1:33"
+   ],
+   "ver": "v142",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota4-seco.html",
+    "ver-rota4-humido.html",
+    "ver-rota4-molhado.html",
+    "voz-rota4-seco.html",
+    "voz-rota4-humido.html",
+    "voz-rota4-molhado.html",
+    "gpx/rota4-desenho.gpx",
+    "gpx/rota4-trajectoria.gpx",
+    "cadernos/caderno-rota4.pdf"
+   ]
+  }
+ ]
+}

@@ -1,26 +1,67 @@
 <!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rotas · Roadbook</title><link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;min-width:0}body{margin:0;background:#05080D;color:#F8FAFC;font:16px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;padding:8px 0 40px}
-main{max-width:1100px;margin:auto;padding:0 20px}h1{font-size:28px;margin:18px 0 2px}h2{font-size:24px;margin:0 0 6px}.mut,small{color:#9AA9BC}
-a,button{font:600 15px/1.2 inherit;font-family:inherit;color:#F8FAFC;background:#1A2738;border:0;border-radius:9px;min-height:40px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}a:hover,button:hover{background:#24374F}a:focus-visible,button:focus-visible{outline:2px solid #FFB20E;outline-offset:2px}.pri{background:#12A8FF;color:#05080D}.pri:hover{background:#5CC4FF}
-#gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:14px;margin-top:16px}@media(max-width:560px){#gr{grid-template-columns:1fr}}
+main{max-width:1100px;margin:auto;padding:0 20px}h1{font-size:28px;margin:18px 0 2px}h2{font-size:24px;margin:0 0 6px}h3{font-size:18px;margin:26px 0 4px}.mut,small{color:#9AA9BC}
+a,button{font:600 15px/1.2 inherit;font-family:inherit;color:#F8FAFC;background:#1A2738;border:0;border-radius:9px;min-height:40px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}a:hover,button:hover{background:#24374F}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFB20E;outline-offset:2px}.pri{background:#12A8FF;color:#05080D}.pri:hover{background:#5CC4FF}button:disabled{opacity:.5;cursor:wait}
+#gr,#ar{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:14px;margin-top:16px}@media(max-width:560px){#gr,#ar{grid-template-columns:1fr}}
 .rt{background:#0B111C;border:1px solid #203855;border-radius:12px;padding:16px 18px}.nums{display:flex;gap:16px;align-items:baseline;margin:0;color:#9AA9BC}.nums b{color:#F8FAFC;font-size:20px}
-.tp{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;margin:8px 0 12px;color:#9AA9BC;font-variant-numeric:tabular-nums}.tp b{color:#F8FAFC}.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ac.g a{background:transparent;box-shadow:inset 0 0 0 1px #203855;font-weight:500;font-size:14px;min-height:36px}
-.nova{border-style:dashed}.nova ol{margin:8px 0 12px;padding-left:20px;color:#C9D3E0}.nova li{margin:3px 0}
+.tp{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;margin:8px 0 12px;color:#9AA9BC;font-variant-numeric:tabular-nums}.tp b{color:#F8FAFC}.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ac.g a,.ac.g button{background:transparent;box-shadow:inset 0 0 0 1px #203855;font-weight:500;font-size:14px;min-height:36px}
+.ac.g button.per{color:#FF8A80;box-shadow:inset 0 0 0 1px #7a2e2e;margin-left:auto}.ac.g button.per.c{background:#C62828;color:#fff;box-shadow:none}
+.nova{border-style:dashed}.nova ol{margin:8px 0 12px;padding-left:20px;color:#C9D3E0}.nova li{margin:3px 0}.arq{opacity:.85;border-style:dotted}
+#msg{position:sticky;top:8px;z-index:5;margin:12px 0 0;padding:10px 14px;border-radius:9px;background:#0B2136;border:1px solid #12A8FF;display:none}#msg.e{background:#2A1118;border-color:#C62828}
+#ges{margin-top:34px;border-top:1px solid #203855;padding-top:14px;font-size:14px}#gp{display:none;max-width:640px;margin-top:10px}#gp.on{display:block}#gp ol{padding-left:20px;margin:8px 0;color:#C9D3E0}#gp li{margin:4px 0}
+input{font:inherit;color:#F8FAFC;background:#0B2136;border:1px solid #203855;border-radius:8px;min-height:40px;padding:6px 10px;width:100%}
 </style></head><body>
-<main><h1>Rotas</h1><p class="mut" style="margin:0">Actualizado a 23/12/2026 · no telemóvel, a app do co-piloto é <a href="./" style="min-height:0;padding:2px 8px;font-size:14px">valtertavares.github.io</a></p>
-<div id="gr"><article class="rt" id="r1"><h2>Rota 1</h2><p class="nums"><b>3,14 km</b><span>27 notas</span><span>páginas v142</span></p>
-<p class="tp"><span>Seco <b>2:37</b></span><span>Húmido <b>2:50</b></span><span>Molhado <b>3:04</b></span><small>tempos da simulação</small></p>
-<div class="ac"><a class="pri" href="ver-rota1-seco.html">👁 Visualizar</a><a href="cadernos/caderno-rota1.pdf" target="_blank">📒 Caderno A4 (PDF)</a></div>
-<div class="ac g"><a href="gpx/rota1-desenho.gpx" download="Rota 1 desenho.gpx" title="O percurso que desenhaste. Volta a abrir, com os pontos editáveis, na página de desenhar.">⬇ GPX do desenho</a><a href="gpx/rota1-trajectoria.gpx" download="Rota 1 trajectoria.gpx" title="A linha que o carro faz na simulação, ponto a ponto. Para outras aplicações ou GPS.">⬇ GPX da trajectória</a></div></article><article class="rt" id="r2"><h2>Rota 2</h2><p class="nums"><b>5,67 km</b><span>46 notas</span><span>páginas v142</span></p>
-<p class="tp"><span>Seco <b>4:18</b></span><span>Húmido <b>4:39</b></span><span>Molhado <b>5:03</b></span><small>tempos da simulação</small></p>
-<div class="ac"><a class="pri" href="ver-rota2-seco.html">👁 Visualizar</a><a href="cadernos/caderno-rota2.pdf" target="_blank">📒 Caderno A4 (PDF)</a></div>
-<div class="ac g"><a href="gpx/rota2-desenho.gpx" download="Rota 2 desenho.gpx" title="O percurso que desenhaste. Volta a abrir, com os pontos editáveis, na página de desenhar.">⬇ GPX do desenho</a><a href="gpx/rota2-trajectoria.gpx" download="Rota 2 trajectoria.gpx" title="A linha que o carro faz na simulação, ponto a ponto. Para outras aplicações ou GPS.">⬇ GPX da trajectória</a></div></article><article class="rt" id="r3"><h2>Rota 3</h2><p class="nums"><b>5,20 km</b><span>52 notas</span><span>páginas v142</span></p>
-<p class="tp"><span>Seco <b>4:37</b></span><span>Húmido <b>4:59</b></span><span>Molhado <b>5:25</b></span><small>tempos da simulação</small></p>
-<div class="ac"><a class="pri" href="ver-rota3-seco.html">👁 Visualizar</a><a href="cadernos/caderno-rota3.pdf" target="_blank">📒 Caderno A4 (PDF)</a></div>
-<div class="ac g"><a href="gpx/rota3-desenho.gpx" download="Rota 3 desenho.gpx" title="O percurso que desenhaste. Volta a abrir, com os pontos editáveis, na página de desenhar.">⬇ GPX do desenho</a><a href="gpx/rota3-trajectoria.gpx" download="Rota 3 trajectoria.gpx" title="A linha que o carro faz na simulação, ponto a ponto. Para outras aplicações ou GPS.">⬇ GPX da trajectória</a></div></article><article class="rt" id="r4"><h2>Rota 4</h2><p class="nums"><b>1,54 km</b><span>16 notas</span><span>páginas v142</span></p>
-<p class="tp"><span>Seco <b>1:19</b></span><span>Húmido <b>1:26</b></span><span>Molhado <b>1:33</b></span><small>tempos da simulação</small></p>
-<div class="ac"><a class="pri" href="ver-rota4-seco.html">👁 Visualizar</a><a href="cadernos/caderno-rota4.pdf" target="_blank">📒 Caderno A4 (PDF)</a></div>
-<div class="ac g"><a href="gpx/rota4-desenho.gpx" download="Rota 4 desenho.gpx" title="O percurso que desenhaste. Volta a abrir, com os pontos editáveis, na página de desenhar.">⬇ GPX do desenho</a><a href="gpx/rota4-trajectoria.gpx" download="Rota 4 trajectoria.gpx" title="A linha que o carro faz na simulação, ponto a ponto. Para outras aplicações ou GPS.">⬇ GPX da trajectória</a></div></article>
-<article class="rt nova"><h2>Nova rota</h2><ol><li>Desenha o percurso na página de desenhar.</li><li>Carrega em «Guardar GPX».</li><li>Envia o ficheiro no chat do Roadbook: o motor calcula estrada, trajectória e notas, e a rota aparece aqui.</li></ol><div class="ac"><a class="pri" href="desenhar-troco-v8.html">✏ Desenhar uma rota</a></div><p class="mut" style="margin:10px 0 0;font-size:14px">Para mudar o percurso de uma rota, descarrega o «GPX do desenho», abre-o na página de desenhar com «Abrir GPX…» e envia o novo. Para mudar o nome ou retirar uma rota, pede no chat. A app que faz tudo sozinha no PC vem depois de as regras estarem validadas.</p></article></div></main>
-</body></html>
+<main><h1>Rotas</h1><p class="mut" style="margin:0">No telemóvel, a app do co-piloto é <a href="./" style="min-height:0;padding:2px 8px;font-size:14px">valtertavares.github.io</a></p>
+<div id="msg" role="status"></div>
+<div id="gr"></div>
+<div id="az" hidden><h3>Arquivadas</h3><p class="mut" style="margin:0">Saíram do endereço público e do telemóvel. «Repor» trá-las de volta como estavam.</p><div id="ar"></div></div>
+<div id="ges"><button id="gb" style="min-height:34px;font-size:14px">🔑 Gestão das rotas</button>
+<div id="gp"><p>Para arquivar ou repor rotas a partir desta página é preciso uma chave do GitHub. Fica guardada só neste navegador e nunca é mostrada.</p>
+<ol><li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="min-height:0;padding:2px 8px;font-size:14px">github.com → nova chave</a> (tipo «fine-grained»).</li><li>Em «Repository access» escolhe «Only select repositories» e só <b>valtertavares.github.io</b>.</li><li>Em «Permissions → Repository permissions» põe <b>Contents: Read and write</b>. Mais nada.</li><li>Cria a chave, copia-a e cola-a aqui em baixo.</li></ol>
+<div style="display:flex;gap:8px"><input id="gk" type="password" autocomplete="off" placeholder="cola aqui a chave (github_pat_…)" aria-label="Chave do GitHub"><button id="gs" class="pri">Guardar</button></div>
+<p id="gst" class="mut" style="margin:8px 0 0"></p><button id="gx" hidden style="min-height:34px;font-size:14px;margin-top:6px">Esquecer a chave neste navegador</button></div></div>
+</main>
+<script>
+const API='https://api.github.com/repos/ValterTavares/valtertavares.github.io',KC='rotas-chave',$=i=>document.getElementById(i);
+let M=null,chave=null,ocupado=false;try{chave=localStorage.getItem(KC)}catch(e){}
+const dec=b=>decodeURIComponent(escape(atob(b.replace(/\s/g,''))));
+const gh=async(m,p,b)=>{const r=await fetch(API+p,{method:m,cache:'no-store',headers:{Authorization:'Bearer '+chave,Accept:'application/vnd.github+json'},body:b?JSON.stringify(b):undefined});if(!r.ok){const e=new Error(((await r.json().catch(()=>({}))).message)||('erro '+r.status));e.status=r.status;throw e}return r.json()};
+const diz=(t,erro)=>{const m=$('msg');m.textContent=t;m.className=erro?'e':'';m.style.display=t?'block':'none'};
+// com chave lê o estado directamente do repositório (sempre actual); sem chave lê o que está publicado
+async function carrega(){if(chave){try{M=JSON.parse(dec((await gh('GET','/contents/rotas.json?ref=main')).content));return}catch(e){if(e.status===401||e.status===403)diz('A chave guardada já não é aceite pelo GitHub (expirou ou foi apagada). Abre «Gestão das rotas» e cola uma nova.',1)}}
+ M=await (await fetch('rotas.json?'+Date.now(),{cache:'no-store'})).json()}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function desenha(){const A=M.rotas.filter(r=>!r.arquivada),Z=M.rotas.filter(r=>r.arquivada);
+ $('gr').innerHTML=A.map(c=>`<article class="rt" id="r${c.n}"><h2>${esc(c.nome)}</h2><p class="nums"><b>${c.km} km</b><span>${c.notas} notas</span><span>páginas ${c.ver}</span></p>
+<p class="tp"><span>Seco <b>${c.t[0]}</b></span><span>Húmido <b>${c.t[1]}</b></span><span>Molhado <b>${c.t[2]}</b></span><small>tempos da simulação</small></p>
+<div class="ac"><a class="pri" href="ver-rota${c.n}-seco.html">👁 Visualizar</a>${c.pdf?`<a href="cadernos/caderno-rota${c.n}.pdf" target="_blank">📒 Caderno A4 (PDF)</a>`:''}</div>
+<div class="ac g"><a href="gpx/rota${c.n}-desenho.gpx" download="${esc(c.nome)} desenho.gpx" title="O percurso que desenhaste. Reabre, com os pontos editáveis, na página de desenhar.">⬇ GPX do desenho</a><a href="gpx/rota${c.n}-trajectoria.gpx" download="${esc(c.nome)} trajectoria.gpx" title="A linha que o carro faz na simulação. Para outras aplicações ou GPS.">⬇ GPX da trajectória</a>${chave?`<button class="per" data-arq="${c.n}" title="Tira esta rota do endereço público e do telemóvel. Pode ser reposta.">Arquivar</button>`:''}</div></article>`).join('')+
+ `<article class="rt nova"><h2>Nova rota</h2><ol><li>Desenha o percurso na página de desenhar.</li><li>Carrega em «Guardar GPX».</li><li>Envia o ficheiro no chat do Roadbook: o motor calcula estrada, trajectória e notas, e a rota aparece aqui.</li></ol><div class="ac"><a class="pri" href="desenhar-troco-v8.html">✏ Desenhar uma rota</a></div><p class="mut" style="margin:10px 0 0;font-size:14px">Para mudar o percurso de uma rota, descarrega o «GPX do desenho», abre-o na página de desenhar com «Abrir GPX…» e envia o novo.</p></article>`;
+ $('az').hidden=!(chave&&Z.length);$('ar').innerHTML=Z.map(c=>`<article class="rt arq" id="z${c.n}"><h2>${esc(c.nome)}</h2><p class="nums"><b>${c.km} km</b><span>${c.notas} notas</span><span>arquivada${c.quando?' a '+c.quando.split('-').reverse().join('/'):''}</span></p><div class="ac g"><button data-rep="${c.n}" class="pri" style="box-shadow:none;font-weight:600">Repor</button></div></article>`).join('');
+ document.querySelectorAll('[data-arq]').forEach(b=>duplo(b,()=>muda(+b.dataset.arq,true)));document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>muda(+b.dataset.rep,false))}
+// arquivar pede dois toques; passados 4 s volta ao normal
+function duplo(b,f){const x=b.textContent;let h=0;b.onclick=()=>{if(b.classList.contains('c')){clearTimeout(h);f();return}b.classList.add('c');b.textContent='Confirmar: arquivar';h=setTimeout(()=>{b.classList.remove('c');b.textContent=x},4000)}}
+// uma só alteração no repositório: tira (ou repõe) os ficheiros da rota e actualiza a lista
+async function muda(n,arq){if(ocupado)return;ocupado=true;let fase='ler';document.querySelectorAll('button').forEach(b=>b.disabled=true);diz((arq?'A arquivar':'A repor')+'…');
+ try{const head=(await gh('GET','/git/ref/heads/main')).object.sha,c=await gh('GET','/git/commits/'+head),MM=JSON.parse(dec((await gh('GET','/contents/rotas.json?ref='+head)).content)),r=MM.rotas.find(x=>x.n===n),tree=[];
+  if(!r)throw new Error('essa rota já não está na lista');
+  if(arq){if(MM.rotas.filter(x=>!x.arquivada).length<2)throw new Error('é a última rota visível: não a arquivo, para a app do telemóvel não ficar vazia');
+   const sh={};for(const d of [...new Set(r.ficheiros.map(p=>p.includes('/')?p.split('/')[0]:''))])(await gh('GET','/contents'+(d?'/'+d:'')+'?ref='+head)).forEach(x=>sh[x.path]=x.sha);
+   r.blobs={};r.ficheiros.forEach(p=>{if(sh[p]){r.blobs[p]=sh[p];tree.push({path:p,mode:'100644',type:'blob',sha:null})}});r.arquivada=true;r.quando=new Date().toISOString().slice(0,10)}
+  else{Object.keys(r.blobs||{}).forEach(p=>tree.push({path:p,mode:'100644',type:'blob',sha:r.blobs[p]}));r.arquivada=false;delete r.quando}
+  tree.push({path:'rotas.json',mode:'100644',type:'blob',content:JSON.stringify(MM,null,1)+'\n'});
+  fase='ficheiros';const t=await gh('POST','/git/trees',{base_tree:c.tree.sha,tree}),k=await gh('POST','/git/commits',{message:(arq?'Arquiva a ':'Repõe a ')+r.nome+' (página Rotas)',tree:t.sha,parents:[head]});
+  fase='gravar';await gh('PATCH','/git/refs/heads/main',{sha:k.sha});M=MM;
+  diz(`${r.nome} ${arq?'arquivada':'reposta'}. O endereço público e o telemóvel actualizam dentro de 2 a 5 minutos${arq?'':'; até lá as ligações desta rota podem dar «não encontrado»'}.`)}
+ catch(e){diz(e.status===401||e.status===403?'O GitHub recusou a chave (expirou, foi apagada ou não tem «Contents: Read and write» neste repositório). Nada foi alterado.':e.status===422&&!arq&&fase==='ficheiros'?'Não consegui repor sozinho: os ficheiros guardados já não existem no GitHub. Pede no chat do Roadbook, que o motor volta a gerá-los. Nada foi alterado.':e.status===409||e.status===422?'O repositório mudou entretanto. Tenta outra vez. Nada foi alterado.':'Não consegui: '+e.message+'. Nada foi alterado.',1)}
+ ocupado=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);desenha()}
+// gestão: chave
+function gestao(){$('gst').textContent=chave?'Há uma chave guardada neste navegador. Os botões «Arquivar» estão em cada rota.':'Sem chave: a página só mostra as rotas.';$('gx').hidden=!chave}
+$('gb').onclick=()=>$('gp').classList.toggle('on');
+$('gs').onclick=async()=>{const v=$('gk').value.trim();if(!v)return;const ant=chave;chave=v;$('gst').textContent='A confirmar a chave…';
+ try{const r=await gh('GET','');if(!(r.permissions&&r.permissions.push))throw Object.assign(new Error(),{status:403});try{localStorage.setItem(KC,v)}catch(e){}$('gk').value='';await carrega();desenha();gestao();diz('Chave aceite. Já podes arquivar e repor rotas.')}
+ catch(e){chave=ant;$('gst').textContent=e.status===401?'O GitHub não reconhece essa chave. Confirma que a copiaste inteira.':e.status===403||e.status===404?'A chave existe mas não pode escrever neste repositório. Falta «Contents: Read and write» em valtertavares.github.io.':'Não consegui confirmar a chave: '+e.message}};
+$('gx').onclick=()=>{chave=null;try{localStorage.removeItem(KC)}catch(e){}carrega().then(()=>{desenha();gestao();diz('Chave esquecida neste navegador.')})};
+carrega().then(()=>{desenha();gestao()},()=>diz('Não consegui ler a lista das rotas. Recarrega a página.',1));
+</script></body></html>
