@@ -88,7 +88,7 @@
    ],
    "ver": "v142",
    "pdf": true,
-   "arquivada": false,
+   "arquivada": true,
    "ficheiros": [
     "ver-rota4-seco.html",
     "ver-rota4-humido.html",
@@ -99,7 +99,19 @@
     "gpx/rota4-desenho.gpx",
     "gpx/rota4-trajectoria.gpx",
     "cadernos/caderno-rota4.pdf"
-   ]
+   ],
+   "blobs": {
+    "ver-rota4-seco.html": "f15010ac6a05fe0559464f2f2c4c454cf53c2088",
+    "ver-rota4-humido.html": "969b2e96fdb78950ba192b164d00f0f4a744aa97",
+    "ver-rota4-molhado.html": "38125c9744765b8797c02bebc0ee5aa1530aa304",
+    "voz-rota4-seco.html": "ca0c5a94e2230b2fbfd6823fbdf3c00088ce33ac",
+    "voz-rota4-humido.html": "bda9e3cf6054900a98e6ebc712ae417e00e6529b",
+    "voz-rota4-molhado.html": "1c68e8cee4b9299f80f4e7945819f140a229c707",
+    "gpx/rota4-desenho.gpx": "2a38f39b9ccb7c27132d9f27fa9600c8661a86f3",
+    "gpx/rota4-trajectoria.gpx": "52a31893cb550894132a5b4d1b93876bf1154e60",
+    "cadernos/caderno-rota4.pdf": "5bdd5a8f4add0829dd4e0ac1e6a3ed2be3bd07d3"
+   },
+   "quando": "2026-12-24"
   }
  ]
 }
