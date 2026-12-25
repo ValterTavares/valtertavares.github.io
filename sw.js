@@ -1,5 +1,5 @@
 // Co-piloto: funciona sem rede. Versão nova = mudar VER.
-const VER='copiloto-v13',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','rotas.json'];
+const VER='copiloto-v14',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','rotas.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VER).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VER).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));   // nunca recarrega a página: podia interromper uma volta
 // só a app fica guardada; rede primeiro, mas no máximo 2,5 s (no monte a rede pode ficar pendurada)
