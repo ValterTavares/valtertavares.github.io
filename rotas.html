@@ -32,7 +32,7 @@ const diz=(t,erro)=>{const m=$('msg');m.textContent=t;m.className=erro?'e':'';m.
 async function carrega(){if(chave){try{M=JSON.parse(dec((await gh('GET','/contents/rotas.json?ref=main')).content));return}catch(e){if(e.status===401||e.status===403)diz('A chave guardada já não é aceite pelo GitHub (expirou ou foi apagada). Abre «Gestão das rotas» e cola uma nova.',1)}}
  M=await (await fetch('rotas.json?'+Date.now(),{cache:'no-store'})).json()}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function desenha(){const A=M.rotas.filter(r=>!r.arquivada),Z=M.rotas.filter(r=>r.arquivada);
+function desenha(){M.rotas.sort((a,b)=>a.n%100-b.n%100||a.n-b.n);const A=M.rotas.filter(r=>!r.arquivada),Z=M.rotas.filter(r=>r.arquivada);
  $('gr').innerHTML=A.map(c=>`<article class="rt" id="r${c.n}"><h2>${esc(c.nome)}</h2><p class="nums"><b>${c.km} km</b><span>${c.notas} notas</span><span>páginas ${c.ver}</span></p>
 <p class="tp"><span>Seco <b>${c.t[0]}</b></span><span>Húmido <b>${c.t[1]}</b></span><span>Molhado <b>${c.t[2]}</b></span><small>tempos da simulação</small></p>
 <div class="ac"><a class="pri" href="ver-rota${c.n}-seco.html">👁 Visualizar</a>${c.pdf?`<a href="cadernos/caderno-rota${c.n}.pdf" target="_blank">📒 Caderno A4 (PDF)</a>`:''}</div>
