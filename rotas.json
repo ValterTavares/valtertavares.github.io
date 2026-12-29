@@ -11,7 +11,7 @@
     "2:50",
     "3:05"
    ],
-   "ver": "v152",
+   "ver": "v153",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -36,7 +36,7 @@
     "4:41",
     "5:09"
    ],
-   "ver": "v152",
+   "ver": "v153",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -61,7 +61,7 @@
     "4:58",
     "5:26"
    ],
-   "ver": "v152",
+   "ver": "v153",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -86,7 +86,7 @@
     "1:25",
     "1:32"
    ],
-   "ver": "v152",
+   "ver": "v153",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -102,6 +102,106 @@
    ]
   },
   {
+   "n": 5,
+   "nome": "Rota 5",
+   "km": "1,56",
+   "notas": 18,
+   "t": [
+    "1:21",
+    "1:28",
+    "1:35"
+   ],
+   "ver": "v153",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota5-seco.html",
+    "ver-rota5-humido.html",
+    "ver-rota5-molhado.html",
+    "voz-rota5-seco.html",
+    "voz-rota5-humido.html",
+    "voz-rota5-molhado.html",
+    "gpx/rota5-desenho.gpx",
+    "gpx/rota5-trajectoria.gpx",
+    "cadernos/caderno-rota5.pdf"
+   ]
+  },
+  {
+   "n": 6,
+   "nome": "Rota 6",
+   "km": "1,84",
+   "notas": 16,
+   "t": [
+    "1:15",
+    "1:22",
+    "1:30"
+   ],
+   "ver": "v153",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota6-seco.html",
+    "ver-rota6-humido.html",
+    "ver-rota6-molhado.html",
+    "voz-rota6-seco.html",
+    "voz-rota6-humido.html",
+    "voz-rota6-molhado.html",
+    "gpx/rota6-desenho.gpx",
+    "gpx/rota6-trajectoria.gpx",
+    "cadernos/caderno-rota6.pdf"
+   ]
+  },
+  {
+   "n": 7,
+   "nome": "Rota 7",
+   "km": "2,96",
+   "notas": 28,
+   "t": [
+    "2:41",
+    "2:53",
+    "3:09"
+   ],
+   "ver": "v153",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota7-seco.html",
+    "ver-rota7-humido.html",
+    "ver-rota7-molhado.html",
+    "voz-rota7-seco.html",
+    "voz-rota7-humido.html",
+    "voz-rota7-molhado.html",
+    "gpx/rota7-desenho.gpx",
+    "gpx/rota7-trajectoria.gpx",
+    "cadernos/caderno-rota7.pdf"
+   ]
+  },
+  {
+   "n": 8,
+   "nome": "Rota 8",
+   "km": "3,30",
+   "notas": 42,
+   "t": [
+    "2:52",
+    "3:05",
+    "3:22"
+   ],
+   "ver": "v153",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota8-seco.html",
+    "ver-rota8-humido.html",
+    "ver-rota8-molhado.html",
+    "voz-rota8-seco.html",
+    "voz-rota8-humido.html",
+    "voz-rota8-molhado.html",
+    "gpx/rota8-desenho.gpx",
+    "gpx/rota8-trajectoria.gpx",
+    "cadernos/caderno-rota8.pdf"
+   ]
+  },
+  {
    "n": 101,
    "nome": "Rota 1 inversa",
    "km": "3,14",
@@ -111,7 +211,7 @@
     "2:49",
     "3:04"
    ],
-   "ver": "v152",
+   "ver": "v153",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -136,7 +236,7 @@
     "4:42",
     "5:08"
    ],
-   "ver": "v152",
+   "ver": "v153",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -161,7 +261,7 @@
     "4:55",
     "5:21"
    ],
-   "ver": "v152",
+   "ver": "v153",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -186,7 +286,7 @@
     "1:26",
     "1:33"
    ],
-   "ver": "v152",
+   "ver": "v153",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -199,6 +299,106 @@
     "gpx/rota104-desenho.gpx",
     "gpx/rota104-trajectoria.gpx",
     "cadernos/caderno-rota104.pdf"
+   ]
+  },
+  {
+   "n": 105,
+   "nome": "Rota 5 inversa",
+   "km": "1,56",
+   "notas": 16,
+   "t": [
+    "1:21",
+    "1:28",
+    "1:36"
+   ],
+   "ver": "v153",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota105-seco.html",
+    "ver-rota105-humido.html",
+    "ver-rota105-molhado.html",
+    "voz-rota105-seco.html",
+    "voz-rota105-humido.html",
+    "voz-rota105-molhado.html",
+    "gpx/rota105-desenho.gpx",
+    "gpx/rota105-trajectoria.gpx",
+    "cadernos/caderno-rota105.pdf"
+   ]
+  },
+  {
+   "n": 106,
+   "nome": "Rota 6 inversa",
+   "km": "1,84",
+   "notas": 15,
+   "t": [
+    "1:15",
+    "1:22",
+    "1:30"
+   ],
+   "ver": "v153",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota106-seco.html",
+    "ver-rota106-humido.html",
+    "ver-rota106-molhado.html",
+    "voz-rota106-seco.html",
+    "voz-rota106-humido.html",
+    "voz-rota106-molhado.html",
+    "gpx/rota106-desenho.gpx",
+    "gpx/rota106-trajectoria.gpx",
+    "cadernos/caderno-rota106.pdf"
+   ]
+  },
+  {
+   "n": 107,
+   "nome": "Rota 7 inversa",
+   "km": "2,96",
+   "notas": 29,
+   "t": [
+    "2:41",
+    "2:53",
+    "3:10"
+   ],
+   "ver": "v153",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota107-seco.html",
+    "ver-rota107-humido.html",
+    "ver-rota107-molhado.html",
+    "voz-rota107-seco.html",
+    "voz-rota107-humido.html",
+    "voz-rota107-molhado.html",
+    "gpx/rota107-desenho.gpx",
+    "gpx/rota107-trajectoria.gpx",
+    "cadernos/caderno-rota107.pdf"
+   ]
+  },
+  {
+   "n": 108,
+   "nome": "Rota 8 inversa",
+   "km": "3,30",
+   "notas": 34,
+   "t": [
+    "2:52",
+    "3:05",
+    "3:22"
+   ],
+   "ver": "v153",
+   "pdf": true,
+   "arquivada": false,
+   "ficheiros": [
+    "ver-rota108-seco.html",
+    "ver-rota108-humido.html",
+    "ver-rota108-molhado.html",
+    "voz-rota108-seco.html",
+    "voz-rota108-humido.html",
+    "voz-rota108-molhado.html",
+    "gpx/rota108-desenho.gpx",
+    "gpx/rota108-trajectoria.gpx",
+    "cadernos/caderno-rota108.pdf"
    ]
   }
  ]
