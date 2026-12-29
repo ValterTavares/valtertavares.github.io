@@ -126,7 +126,7 @@ button:disabled{opacity:.4}button:focus-visible,select:focus-visible,input:focus
 #ppan{position:fixed;top:42px;left:8px;z-index:2900;width:min(520px,94vw);max-height:80vh;overflow:auto;background:#0B111C;border:1px solid #12A8FF;border-radius:10px;padding:12px;font-size:14px;display:none}#ppan.on{display:block}#ppan li{list-style:none;display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin:6px 0}#ppan ul{padding:0;margin:6px 0}#ppan li button{min-height:28px;padding:2px 10px;font-size:13px}#ppan .y.on{background:transparent;box-shadow:inset 0 0 0 1px #43A047;color:#7DDC82}#ppan .x.on{background:#2A1118;box-shadow:inset 0 0 0 1px #FFC107;color:#FFC107}#ppan textarea{border:1px solid #12A8FF;background:#0B2136;border-radius:7px}
 </style></head>
 <body>
-<div class="bar"><b>Rota 4 · pontos de leitura <small style="color:#9aa0a6;font:600 11px Barlow">v153</small></b>
+<div class="bar"><b>Rota 4 · pontos de leitura <small style="color:#9aa0a6;font:600 11px Barlow">v154</small></b>
 <span id="cnd"></span><button id="rel" title="Pinta o traçado pela inclinação e mostra a altitude no gráfico">⛰ Relevo</button><button id="rot">Norte ↑</button><button id="cadb">📒 Caderno A4</button><button id="sat">Mapa</button><button id="copy" hidden>Copiar resumo</button><button id="reset" hidden>Reiniciar</button></div>
 <div id="mapcol"><div id="map" style="position:relative"><button id="rotl" class="rb" title="Rodar o mapa para a esquerda" style="top:50px">⟲</button><button id="rotr" class="rb" title="Rodar o mapa para a direita" style="top:90px">⟳</button><button id="rset" class="rb" title="Repor a vista do mapa (troço todo, norte para cima)" style="top:130px">⌖</button><div id="mov" style="display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:22px;z-index:950;gap:6px;grid-template-columns:repeat(9,auto);align-items:center"><button id="sr" title="Início">⏮ início</button><button class="x1 on">1×</button><button class="x2">2×</button><button class="x4" style="margin-right:10px">4×</button><button id="sprv" title="Nota anterior">◀</button><button id="sp1" title="Pausa / continuar">⏸</button><button id="snxt" title="Nota seguinte">▶▶</button><button id="hn" title="Nota aqui: a próxima nota passa a começar onde o carro está">📍</button><button id="hr" title="Repetição aqui: a próxima repetição passa a começar onde o carro está">↻</button></div><div id="cdo" style="display:none;position:absolute;inset:0;z-index:960;pointer-events:none;align-items:center;justify-content:center;font:800 min(42vw,240px)/1 'Barlow Condensed',sans-serif;color:#fff;text-shadow:0 0 6px #000,0 0 28px #000"></div><div id="north" title="Norte" style="position:absolute;right:10px;top:10px;z-index:900;width:34px;height:34px;border-radius:50%;background:rgba(11,12,13,.8);color:#fff;font:800 14px/34px Barlow;text-align:center;pointer-events:none">N<span style="position:absolute;left:50%;top:-2px;transform:translateX(-50%);color:#ff4b3e;font-size:12px">▲</span></div></div>
 <div id="chbox"><div id="chh"><b>Velocidade e travagem</b><span id="chl">azul nota · branco entrada · vermelho travar · cinza altitude</span><button id="chtog" title="Recolher / abrir o gráfico">▾</button></div><canvas id="chart" style="touch-action:none"></canvas></div></div>
@@ -268,16 +268,28 @@ const saveOV=()=>{try{localStorage.setItem(OVK,JSON.stringify(OV))}catch(e){}};
 const bsOf=s=>{let m=s,vm=vAt(s);for(let q=s-30;q<=s+20;q+=2){const v=vAt(q);if(v<vm-.01){vm=v;m=q}}const dec=q=>{const a=vAt(q-2)/3.6,b=vAt(q)/3.6;return (a*a-b*b)/4};let p=m;while(p>m-60&&dec(p)<2&&p>s-30)p-=2;while(p>m-400&&dec(p)>=2)p-=2;return (vAt(p)-vm<5)?s:p};   // v111 (21/12/2026): travagem = onde a desaceleração passa de 2 m/s2 até ao mínimo de velocidade; se perder menos de 5 km/h não há travagem e a referência é a entrada da curva. Antes: v53, parte do mínimo de velocidade perto da entrada (a trajectória pode acabar de travar antes da entrada da nota)
 // margin before the braking start depends on how much the car has to brake (reaction + braking time)
 const marg=s=>1+(T(s)-T(bsOf(s)));   // 1 s reaction + the time the car needs to brake
-let EARLY=new Map();   // v105: notas que têm de ser ditas cedo (logo à saída da curva anterior) para a seguinte não chegar tarde
-function schedule(){EARLY=new Map();for(let pass=0;pass<16;pass++){schedule0();const C=EV.filter(e=>!e.rep&&!e.lost);let add=false;C.forEach((e,i)=>{if(e.late&&i>0&&!add){for(let lv=1;lv<=2&&!add;lv++)for(let j=i-1;j>=0&&j>=i-3;j--){const n=C[j].items[0].n;if((EARLY.get(n)||0)<lv){EARLY.set(n,lv);add=true;break}}}});if(!add)break}}   // nível 1: logo à saída da curva anterior; nível 2: já durante a curva anterior
+let SH=new Set();let EARLY=new Map();   // v105: notas que têm de ser ditas cedo (logo à saída da curva anterior) para a seguinte não chegar tarde
+// v154 (Valter 29/12): quando uma fala acaba depois da travagem, tenta adiantar mais notas anteriores e, se não chegar, encurta a fala (cai a distância e «média»/«longa»). Só fica o que melhora.
+function schedule(){SH=new Set();schedule1();
+ const score=()=>{let v=0;EV.forEach(e=>{if(e.rep)return;if(e.lost)v+=100;else if(e.late)v+=10+Math.max(0,T(e.wE)-T(e.wB))});return v};
+ const calls=()=>EV.filter(e=>!e.rep&&!e.lost);
+ const step=(cands)=>{const base=score();if(!base)return false;let best=base,pick=null;for(const c of cands()){c.on();schedule0();const v=score();c.off();if(v<best-.05){best=v;pick=c}}if(pick){pick.on()}schedule0();return !!pick};
+ const around=(back,f)=>()=>{const C=calls(),out=[],seen=new Set();C.forEach((e,i)=>{if(!e.late)return;for(let j=i;j>=0&&j>=i-back;j--){const c=f(C[j],C,j);if(c&&!seen.has(c.k)){seen.add(c.k);out.push(c)}}});return out};
+ const early=around(8,x=>{const n=x.items[0].n,o=EARLY.get(n)||0;if(o>=2)return null;return{k:'e'+n,on:()=>EARLY.set(n,o+1),off:()=>o?EARLY.set(n,o):EARLY.delete(n)}});
+ const short=around(4,x=>{const todo=x.items.map(u=>u.s).filter(s=>!SH.has(s));if(!todo.length)return null;return{k:'s'+todo[0],on:()=>todo.forEach(s=>SH.add(s)),off:()=>todo.forEach(s=>SH.delete(s))}});
+ const run=f=>{for(let k=0;k<60&&step(f);k++);};
+ run(early);run(short);run(early)
+}
+function schedule1(){EARLY=new Map();for(let pass=0;pass<16;pass++){schedule0();const C=EV.filter(e=>!e.rep&&!e.lost);let add=false;C.forEach((e,i)=>{if(e.late&&i>0&&!add){for(let lv=1;lv<=2&&!add;lv++)for(let j=i-1;j>=0&&j>=i-3;j--){const n=C[j].items[0].n;if((EARLY.get(n)||0)<lv){EARLY.set(n,lv);add=true;break}}}});if(!add)break}}   // nível 1: logo à saída da curva anterior; nível 2: já durante a curva anterior
 function schedule0(){EV=[];let it=0,tfree=0;{let _vs=0;for(let i=0;i<VP.length;i++)_vs+=Math.max(8,Math.min(145,VP[i]));VM=_vs/VP.length}
  while(it<SI.length){const f=SI[it];
-  const pre=f.dist>0?f.dist+', ':(it===0&&START_D>=20?START_D+', ':'');
-  const used=[f],txts=[pre+f.say];it++;
+  const sh=t=>t.replace(/,? (muito longa|longa|média)\b/g,''),SS=SH.has(f.s);let pre=f.dist>0?f.dist+', ':(it===0&&START_D>=20?START_D+', ':'');
+  const used=[f],txts=[pre+f.say];it++;const say0=SS?sh(f.say):f.say;
   while(it<SI.length&&SI[it].n===f.n&&!/\|/.test(txts.join(' '))){used.push(SI[it]);txts.push(SI[it].say);it++}
+  if(SS){pre='';txts.forEach((x,k)=>txts[k]=sh(k?x:f.say))}
   const SP=f.pe?(Math.min(f.pe,bsOf(f.s))+bsOf(f.s))/2:null;   // v104: o ritmo é o da velocidade do carro onde a nota é dita (entre a saída da curva anterior e a travagem), nunca o da curva lenta que vem a seguir   // v74: nota dita numa recta = voz ao ritmo da recta
   // v98: a distância diz-se sempre que a nota COM distância ainda acaba antes da travagem (conta feita com a colocação real da voz); só sai se não couber
-  const run=(withPre)=>{const tx=txts.slice();if(!withPre)tx[0]=f.say;
+  const run=(withPre)=>{const tx=txts.slice();if(!withPre)tx[0]=say0;
   let txt=tx.join(' '),ds=tx.map((x,k)=>dur(x,SP??used[k].s));const dK=(k,kk)=>durR(tx[k],rateAt(SP??used[k].s)*kk);
   const bs=bsOf(f.s);
   // 1st part: calm start when the car leaves the previous curve; earlier (but never before it has reached that curve) if it would not fit
