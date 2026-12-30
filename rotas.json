@@ -11,7 +11,7 @@
     "2:49",
     "3:05"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -36,7 +36,7 @@
     "4:41",
     "5:09"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -61,7 +61,7 @@
     "4:58",
     "5:26"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -86,7 +86,7 @@
     "1:26",
     "1:33"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -111,7 +111,7 @@
     "1:33",
     "1:41"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -136,7 +136,7 @@
     "1:35",
     "1:43"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -161,7 +161,7 @@
     "2:54",
     "3:09"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -186,7 +186,7 @@
     "3:07",
     "3:24"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -211,7 +211,7 @@
     "2:49",
     "3:04"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -236,7 +236,7 @@
     "4:42",
     "5:08"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -255,13 +255,13 @@
    "n": 103,
    "nome": "Rota 3 inversa",
    "km": "5,20",
-   "notas": 47,
+   "notas": 44,
    "t": [
     "4:35",
     "4:55",
     "5:21"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -280,13 +280,13 @@
    "n": 104,
    "nome": "Rota 4 inversa",
    "km": "1,54",
-   "notas": 14,
+   "notas": 15,
    "t": [
     "1:20",
     "1:26",
-    "1:34"
+    "1:33"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -305,13 +305,13 @@
    "n": 105,
    "nome": "Rota 5 inversa",
    "km": "1,56",
-   "notas": 16,
+   "notas": 17,
    "t": [
     "1:22",
     "1:28",
     "1:36"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -332,11 +332,11 @@
    "km": "1,84",
    "notas": 16,
    "t": [
-    "1:29",
-    "1:36",
+    "1:28",
+    "1:35",
     "1:44"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -355,13 +355,13 @@
    "n": 107,
    "nome": "Rota 7 inversa",
    "km": "2,96",
-   "notas": 29,
+   "notas": 32,
    "t": [
-    "2:41",
-    "2:53",
+    "2:42",
+    "2:54",
     "3:10"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -380,13 +380,13 @@
    "n": 108,
    "nome": "Rota 8 inversa",
    "km": "3,30",
-   "notas": 34,
+   "notas": 36,
    "t": [
     "2:54",
     "3:07",
     "3:23"
    ],
-   "ver": "v156",
+   "ver": "v157",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
