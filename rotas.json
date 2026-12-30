@@ -5,13 +5,13 @@
    "n": 1,
    "nome": "Rota 1",
    "km": "3,14",
-   "notas": 27,
+   "notas": 26,
    "t": [
     "2:37",
-    "2:50",
+    "2:49",
     "3:05"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -36,7 +36,7 @@
     "4:41",
     "5:09"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -55,13 +55,13 @@
    "n": 3,
    "nome": "Rota 3",
    "km": "5,20",
-   "notas": 52,
+   "notas": 51,
    "t": [
     "4:37",
     "4:58",
     "5:26"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -82,11 +82,11 @@
    "km": "1,54",
    "notas": 16,
    "t": [
-    "1:19",
+    "1:20",
     "1:25",
-    "1:32"
+    "1:33"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -111,7 +111,7 @@
     "1:28",
     "1:35"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -136,7 +136,7 @@
     "1:22",
     "1:30"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -161,7 +161,7 @@
     "2:53",
     "3:09"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -186,7 +186,7 @@
     "3:05",
     "3:22"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -211,7 +211,7 @@
     "2:49",
     "3:04"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -236,7 +236,7 @@
     "4:42",
     "5:08"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -255,13 +255,13 @@
    "n": 103,
    "nome": "Rota 3 inversa",
    "km": "5,20",
-   "notas": 46,
+   "notas": 47,
    "t": [
     "4:35",
     "4:55",
     "5:21"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -286,7 +286,7 @@
     "1:26",
     "1:33"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -311,7 +311,7 @@
     "1:28",
     "1:36"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -336,7 +336,7 @@
     "1:22",
     "1:30"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -361,7 +361,7 @@
     "2:53",
     "3:10"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -386,7 +386,7 @@
     "3:05",
     "3:22"
    ],
-   "ver": "v154",
+   "ver": "v155",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
