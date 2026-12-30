@@ -11,7 +11,7 @@
     "2:49",
     "3:05"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -36,7 +36,7 @@
     "4:41",
     "5:09"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -61,7 +61,7 @@
     "4:58",
     "5:26"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -83,10 +83,10 @@
    "notas": 16,
    "t": [
     "1:20",
-    "1:25",
+    "1:26",
     "1:33"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -107,11 +107,11 @@
    "km": "1,56",
    "notas": 18,
    "t": [
-    "1:21",
-    "1:28",
-    "1:35"
+    "1:26",
+    "1:33",
+    "1:41"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -130,13 +130,13 @@
    "n": 6,
    "nome": "Rota 6",
    "km": "1,84",
-   "notas": 16,
+   "notas": 15,
    "t": [
-    "1:15",
-    "1:22",
-    "1:30"
+    "1:28",
+    "1:35",
+    "1:43"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -158,10 +158,10 @@
    "notas": 28,
    "t": [
     "2:41",
-    "2:53",
+    "2:54",
     "3:09"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -182,11 +182,11 @@
    "km": "3,30",
    "notas": 42,
    "t": [
-    "2:52",
-    "3:05",
-    "3:22"
+    "2:54",
+    "3:07",
+    "3:24"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -211,7 +211,7 @@
     "2:49",
     "3:04"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -236,7 +236,7 @@
     "4:42",
     "5:08"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -261,7 +261,7 @@
     "4:55",
     "5:21"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -282,11 +282,11 @@
    "km": "1,54",
    "notas": 14,
    "t": [
-    "1:19",
+    "1:20",
     "1:26",
-    "1:33"
+    "1:34"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -307,11 +307,11 @@
    "km": "1,56",
    "notas": 16,
    "t": [
-    "1:21",
+    "1:22",
     "1:28",
     "1:36"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -330,13 +330,13 @@
    "n": 106,
    "nome": "Rota 6 inversa",
    "km": "1,84",
-   "notas": 15,
+   "notas": 16,
    "t": [
-    "1:15",
-    "1:22",
-    "1:30"
+    "1:29",
+    "1:36",
+    "1:44"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -361,7 +361,7 @@
     "2:53",
     "3:10"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
@@ -382,11 +382,11 @@
    "km": "3,30",
    "notas": 34,
    "t": [
-    "2:52",
-    "3:05",
-    "3:22"
+    "2:54",
+    "3:07",
+    "3:23"
    ],
-   "ver": "v155",
+   "ver": "v156",
    "pdf": true,
    "arquivada": false,
    "ficheiros": [
