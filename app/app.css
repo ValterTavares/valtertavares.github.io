@@ -45,6 +45,23 @@ button{font:600 20px/1.15 Barlow,system-ui,sans-serif;color:var(--ink);backgroun
 #cd{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif;font-size:min(80vw,80vh);font-weight:800;z-index:9}#cdx{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));margin:auto;width:min(320px,80vw);min-height:68px;font-size:22px}#bpr.nao{background:var(--bg);color:var(--mut);border-color:var(--mut)}#gp3{font-size:16px}
 @media(max-width:430px){#tp{font-size:15px;gap:7px}#tt,#kv{font-size:18px}}
 @media(orientation:landscape) and (max-height:620px){#and{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) 290px;grid-template-areas:"t t" "n l" "n b" "d b";column-gap:16px}#tp{grid-area:t}#nb{grid-area:n}.ds{grid-area:d;border:0;align-self:end}#ls{grid-area:l}#bt{grid-area:b}#dist{font-size:min(12vw,21vh)}.li{height:50px}.li .nt{font-size:32px}#pro{flex-direction:row}#pro .dir{width:45%;justify-content:center}}
+/* 28 · Permitir duas linhas de estado e reservar o espaço dos botões. */
+:root{--mut:#c2cbd4;--acc:#ff7066}
+#pro{overflow:auto}#pro h1{font-size:clamp(38px,12vw,52px);overflow-wrap:anywhere}#bpr{min-height:110px}
+#pro .dir{flex-shrink:0}#pro .msg{gap:7px;min-height:min-content}
+#bt button{padding-inline:6px}
+#wl28{text-align:center;background:#ffc876;color:#000;font-weight:600;pointer-events:none}
+#and:has(#wl28:not([hidden])) #ls>.li:last-child{display:none}
+#av:not([hidden])+#wl28{display:none}
+#preto:not([hidden])~#to{display:none}
+@media(max-width:460px){
+ #tp{display:grid;grid-template-columns:repeat(3,max-content);gap:0 10px;justify-content:space-between;font-size:17px}
+ #sg{margin-left:0;grid-column:2/4;text-align:right}#tp #kv,#tp #tt{font-size:18px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ #wl28{grid-column:1/-1}
+ #pro .dir{min-height:min-content}
+}
 /* ecrãs da app; os da especial (notas.css) são os do co-piloto provado na estrada */
 .ec{color:var(--ink)}#lar{display:flex;flex-direction:column;gap:10px;overflow:auto;max-width:760px;margin:auto}#lar p{margin:0}#lar h1{font-size:36px;margin:4px 0 2px}#lar h5{font:600 16px Barlow,sans-serif;color:var(--mut);margin:12px 0 0}
 #lar .mola{flex:1;min-height:8px}#lar .meio{margin:auto;text-align:center;display:grid;gap:16px;justify-items:center}.cen{text-align:center}.ok{color:#6fe3a0;font-weight:600}.es{color:#FFC876;font-weight:600}
@@ -60,3 +77,27 @@ button{font:600 20px/1.15 Barlow,system-ui,sans-serif;color:var(--ink);backgroun
 #bpr.pri:not(.nao){background:#38d27a;color:#07140c;border-color:#38d27a}
 
 #pro #bpr.inv{font-size:34px;opacity:1;background:#38d27a;color:#07140c}
+/* 28 · A casa e os avisos podem crescer sem esconder Parar. */
+#lar:has(#pp){display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:6px}
+#lar:has(#pp)>.mola,#lar:has(#pp)>#av2:empty{display:none}
+#lar:has(#pp)>.gx{overflow:auto;gap:4px}#lar:has(#pp)>.gx>*{flex:none}
+.rbk{--mut:#c4cfd8;--alt:#acb8c2;--acc:#ff766b}.rbk.sg{opacity:1}.rbk .ic span{overflow-wrap:anywhere}
+#lar button.on,#lar button.az{background:#094faf}#lar button.on small,#lar button.az small{color:white}
+#lar:has(#ja){gap:6px}#lar:has(#ja)>.mola,#lar:has(#ja)>#av2:empty{display:none}
+#lar:has(#ja)>.gx{flex:1;min-height:0;gap:6px;overflow:auto}
+#lar:has(#ja)>.gx>*{flex:none}
+@media(max-width:410px){
+ .rbk:not(.sg) .box{grid-template-columns:78px 108px minmax(0,1fr)}
+ .rbk:not(.sg) .ic span{font-size:17px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ #lar:has(#pp) #gx:has(.rbk.sg){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:12px}
+ #lar:has(#pp) .rbk.sg{grid-column:2;grid-row:1/3;align-self:start;margin-top:25px}
+ #lar:has(#pp) h5{grid-column:2;grid-row:1;margin:0}
+ #lar:has(#pp) .kmt{grid-column:1;grid-row:1}
+ #lar:has(#pp) .rbk:not(.sg){grid-column:1;grid-row:2;align-self:start}
+ #lar:has(#ja){display:grid;grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:auto 1fr auto auto}
+ #lar:has(#ja)>#gx{grid-column:1;grid-row:1/5}
+ #lar:has(#ja)>:is(p,.gt,#ja){grid-column:2}
+ #lar:has(#ja)>#av2{display:block}
+}

@@ -441,7 +441,8 @@ const FC=(()=>{const T=new TextEncoder(),de64=s=>Uint8Array.from(atob(s.replace(
         }
       }
       const parou=quieto>=2;
-      if (normal && parou && Math.abs(m.s-s)<Math.max(12,pos.acc*2)) m.s=s;
+      if (normal && parou && Math.abs(m.s-s)<Math.max(12,pos.acc*2) &&
+          (livro.completo || total-m.s>Math.min(8,total/3))) m.s=s;
       s=normal ? Math.max(s,m.s) : m.s;
       fixo={...m,s,t:p.t,v:pos.v};
       candidato=null; falhas=estavel=0;
@@ -449,7 +450,9 @@ const FC=(()=>{const T=new TextEncoder(),de64=s=>Uint8Array.from(atob(s.replace(
       // Ignorar as decisões já ultrapassadas, mesmo ao começar a meio.
       if (!normal) ponteiro=0;
       while (ponteiro<manobras.length && manobras[ponteiro].s_m<=s) ponteiro++;
-      const limite=limita(Math.max(pos.v*1.35,1.6*pos.acc),14,35);
+      // Na ligação, o fim da linha apenas inicia a confirmação do destino
+      // real. Não antecipar 35 m a alta velocidade nem fechar já na origem.
+      const limite=livro.completo ? limita(Math.max(pos.v*1.35,1.6*pos.acc),14,35) : Math.min(8,total/3);
       // Estar no vértice da última curva ainda não prova que se tomou a saída.
       const ultima=manobras[manobras.length-1];
       const noFim=!ultima || s-ultima.s_m>Math.max(6,pos.acc) ||
@@ -519,7 +522,40 @@ const FC=(()=>{const T=new TextEncoder(),de64=s=>Uint8Array.from(atob(s.replace(
     return Object.freeze({planos, passo, pronto, fimEspecial, retorno:()=>actual ? actual.retorno() : null,
       get indice(){return i;}, get estado(){return estado;}});
   }
-  return Object.freeze({cria,plano});
+  // Um vigilante por passagem, ainda que o identificador da especial se
+  // repita. O fim cartográfico pode ter sido projectado longe da partida.
+  function chegada(alvo,lig,outros=[]) {
+    const bom=q=>Array.isArray(q) && valida(q[0],q[1]);
+    if(!bom(alvo)) return ()=>false;
+    const rivais=outros.filter(q=>bom(q) && arco(q,alvo)>25 && arco(q,alvo)<50);
+    const total=lig?.m||0;
+    const circular=total>0 && bom(lig?.pts?.[0]) && arco(lig.pts[0],alvo)<50;
+    let passou=!circular, inicio=null, ultimo=-Infinity, semVel=false;
+    return function confirmar(p,e,directo=false,agora=Date.now()) {
+      if(!finito(p.t) || p.t<=ultimo) return false;
+      if(p.t-ultimo>3000) inicio=null;
+      ultimo=p.t;
+      const a=[p.lat,p.lon];
+      if(!bom(a) || !finito(p.precisao) || p.precisao<0 || p.precisao>15 ||
+          agora-p.t>3000 || p.t>agora+500) {inicio=null; return false;}
+      const d=arco(a,alvo);
+      if(e && (e.estado==='em_rota'||e.estado==='parado') && e.s>total*.1 && e.s<total*.9)
+        passou=true;
+      const final=e && (e.estado==='aguarda_pronto'||e.estado==='terminado');
+      if((total && !directo && (!final || !passou)) || d>25 || d+p.precisao>32 ||   // Claude, 31/12: na estrada pára-se a uns metros da linha; com 8 m ficava-se bloqueado
+         
+         rivais.some(q=>arco(a,q)<=d+p.precisao) ||
+         (p.velocidade!=null && (!finito(p.velocidade)||p.velocidade<0||p.velocidade>2))) {
+        inicio=null; return false;
+      }
+      if(!inicio || arco(a,inicio.a)>3) {
+        inicio={a,t:p.t}; semVel=false;
+      }
+      if(p.velocidade==null) semVel=true;
+      return p.t-inicio.t >= (semVel ? 2000 : 800);
+    };
+  }
+  return Object.freeze({cria,plano,chegada});
 });
 
 /* CoNotes 3 · 26. Voz.cria({guia, fala, avisa}). O guia já leu o livro.
@@ -881,6 +917,29 @@ let CAL=null,calib=0;const nomeV=()=>VZ?VZ.name:'?',calDe=()=>{const c=le('cp5-c
    KV = rapidez real / rapidez pedida, aprendida com a duração de cada nota dita (e, ao abrir, com as voltas guardadas). O ritmo pedido divide-se por KV. */
 const RABO=.24;let KV=1;{const q=le('cp6-k',null);if(q&&q.k>.6&&q.k<1.7)KV=q.k}
 const aprende=(n,c,dur)=>{if(n<15||dur<.6)return;const o=n/Math.max(.3,dur-RABO)/c*KV;if(o>.6&&o<1.7){KV=.85*KV+.15*o;guarda('cp6-k',{k:+KV.toFixed(3),v:nomeV()})}};
+// Pedido 28. Inserir antes de const ritmo. A v25 calculava KV das voltas
+// antigas só quando ainda não existia cp6-k. Catálogo v25 de comprimentos
+// após ptw, zero para frases com partes ou menos de 15 caracteres.
+if(!le('cp6-k',null)){
+  const comprimentos={"Rota 1":{"s":[29,17,34,26,28,34,75,62,77,26,0,40,40,0,44,26,72,0,43,28,24,71,65,18,33,80,0]},"Rota 2":{"s":[40,66,42,35,44,27,60,40,40,22,34,51,71,67,22,48,41,22,34,0,30,43,0,70,30,31,59,53,47,21,40,39,31,33,25,21,24,26,45,19,24,34,36,0,49,0,38,0]},"Rota 3":{"s":[30,25,33,41,53,40,24,46,39,27,26,48,23,66,22,42,19,72,35,40,81,0,44,110,0,24,30,17,21,69,41,34,33,22,25,67,21,33,37,59,33,0,31,64,21,15,49,30,39,21,42,74]},"Rota 4":{"s":[22,29,52,0,46,23,43,84,22,68,56,0,26,26,33,55,19,0],"m":[22,29,52,21,46,23,43,84,22,68,56,0,26,26,33,55,19,0]},"Rota 1 inversa":{"s":[38,42,29,35,23,64,71,19,26,24,44,63,63,0,36,51,0,25,67,23,48,55,0,87,48,26,23,45,57]},"Rota 2 inversa":{"s":[55,83,0,29,37,72,0,21,25,22,21,30,16,30,60,42,23,25,45,35,55,0,28,41,18,23,28,0,23,21,59,50,25,15,25,76,38,34,67,31,43,19,42,72,19,59,28,52,22,64,20,23],"h":[55,83,0,29,37,72,0,21,25,22,21,30,30,60,42,23,25,45,35,55,0,28,41,18,23,28,0,23,21,59,50,25,15,25,76,38,34,67,31,43,19,42,72,19,59,28,52,22,64,20,23],"m":[55,83,0,29,37,72,0,21,25,22,21,30,30,60,42,23,25,45,35,55,0,28,41,18,23,28,0,23,21,59,50,25,15,25,76,38,34,67,31,43,19,42,72,19,59,28,52,22,64,20,23]},"Rota 3 inversa":{"s":[86,46,44,17,79,33,53,33,53,42,31,21,41,58,26,28,34,49,31,63,36,21,69,0,67,19,75,0,35,43,38,25,63,38,22,24,62,23,69,39,21,26,81,24,41,54]},"Rota 4 inversa":{"s":[62,60,55,42,0,31,30,0,27,38,49,0,19,25,27,67]},"Rota 5":{"s":[44,39,19,23,19,20,57,31,21,0,52,19,107,0,54,0,44,26,57],"h":[44,39,19,23,19,20,57,31,21,0,52,19,107,0,64,0,44,26,57],"m":[44,39,19,23,19,20,57,31,21,0,52,19,107,0,64,0,44,26,57]},"Rota 6":{"s":[63,28,15,15,63,21,45,26,22,21,29,25,26,29,28,0]},"Rota 7":{"s":[21,23,77,22,25,78,26,74,70,62,53,42,42,59,23,77,22,81,60,0,22,33,74,61,0,54,21,111],"m":[21,23,77,22,25,78,26,74,70,62,53,42,42,59,23,77,22,81,60,0,22,33,84,61,0,54,21,111]},"Rota 8":{"s":[46,25,81,54,51,90,0,39,37,25,55,19,48,24,60,34,19,0,31,22,64,0,75,23,19,0,92,0,90,32,35,0,35,23,49,23,24,44,26,24,15,36,17,38,0]},"Rota 5 inversa":{"s":[23,18,72,88,62,23,32,43,0,63,24,23,40,23,45,21,58],"h":[23,18,72,88,62,23,32,43,0,63,24,23,51,23,45,21,58],"m":[23,18,72,88,62,23,32,43,0,63,24,23,51,23,45,21,58]},"Rota 6 inversa":{"s":[30,30,20,30,38,22,26,22,32,31,20,25,22,0,77,0,50,23,23],"h":[30,30,20,30,38,22,26,22,32,31,20,25,22,27,77,0,50,23,23],"m":[30,30,20,30,38,22,26,22,32,31,20,25,22,27,77,0,50,23,23]},"Rota 7 inversa":{"s":[24,41,53,69,72,23,23,20,83,19,33,23,55,36,34,0,91,28,66,24,37,17,55,0,34,41,18,57,58,0,23,22,0]},"Rota 8 inversa":{"s":[51,62,18,83,22,28,20,67,0,48,46,0,71,0,16,87,17,95,37,0,15,40,35,20,15,51,46,51,23,36,81,0,26,61,53,37,59],"h":[51,62,18,83,22,28,20,67,0,48,46,0,71,0,23,87,17,95,37,0,15,40,35,20,15,51,46,51,23,36,81,0,26,61,53,37,59],"m":[51,62,18,83,22,28,20,67,0,48,46,0,71,0,18,23,94,17,95,37,0,25,40,35,20,15,58,46,51,23,36,81,0,26,61,53,37,59]}};
+  const amostras=[],voltas=le('cp3-voltas',[]);
+  for(const V of Array.isArray(voltas)?voltas:[]){
+    const q=V && Object.hasOwn(comprimentos,V.rota) && comprimentos[V.rota];
+    if(!q||V.cal?.k||!Array.isArray(V.voz))continue;
+    const E=['h','m'].includes(V.piso)&&q[V.piso]||q.s;
+    for(const z of V.voz){
+      if(!z?.f||!z.i||!z.c)continue;
+      const n=E[z.n],d=(z.f-z.i)/1000;
+      if(n>=15&&d>.6)amostras.push(n/Math.max(.3,d-RABO)/z.c);
+    }
+  }
+  if(amostras.length>=8){
+    amostras.sort((a,b)=>a-b);
+    const m=amostras[amostras.length>>1];
+    if(m>.6&&m<1.7){KV=m;guarda('cp6-k',{k:+KV.toFixed(3),v:'voltas'})}
+  }
+}
+
 const ritmo=c=>{const k=CAL||calDe();return Math.max(.6,Math.min(2.6,1+(c/KV-k.a)/(k.b-k.a)*.6))};
 const mede=(x,q)=>new Promise(ok=>{const u=new SpeechSynthesisUtterance(x);u.lang='pt-PT';if(VZ)u.voice=VZ;u.rate=q;u.volume=0;let a=0;u.onstart=()=>a=performance.now();u.onend=()=>ok(a?(performance.now()-a)/1000:0);u.onerror=()=>ok(0);setTimeout(()=>ok(0),12000);speechSynthesis.speak(u)});
 async function calibra(){if(!TTS||calib)return;if(!calDe().zero){CAL=calDe();return}const eu=calib=Date.now(),A='direita cinco',B='sessenta, esquerda quatro tarde fecha para esquerda um, não corta',o=[];
@@ -888,7 +947,7 @@ async function calibra(){if(!TTS||calib)return;if(!calDe().zero){CAL=calDe();ret
  calib=0;const a=o[0][0],b=o[1][0];if(a>5&&a<40&&b>a*1.05&&b<60){CAL={v:nomeV(),a,b,rabo:Math.max(0,o[0][1]-A.length/a)};guarda('cp5-cal',CAL)}}
 let ocup=0;   // até quando a voz está ocupada (relógio performance)
 let vozMal=0;
-function fala(t,c,o){o=o||{};if(!TTS)return;const P=String(t).split('|').map(x=>x.trim()).filter(Boolean),t0=performance.now(),k=CAL||calDe(),livre=Math.max(0,ocup-t0);let soou=false;
+function fala(t,c,o){interrompeAviso();o=o||{};if(!TTS)return;const P=String(t).split('|').map(x=>x.trim()).filter(Boolean),t0=performance.now(),k=CAL||calDe(),livre=Math.max(0,ocup-t0);let soou=false;
  // o Chrome do Android às vezes deixa de falar sem avisar: se a nota não começar, limpa a fila e tenta outra vez; à segunda, avisa no ecrã
  setTimeout(()=>{if(soou||o.morta&&o.morta())return;try{speechSynthesis.cancel()}catch(e){}ocup=0;if(VO)(VO.vozf=VO.vozf||[]).push([Date.now()-VO.ini,o.de2?2:1]);if(!o.de2)fala(t,MAXIMO,Object.assign({},o,{de2:1}));else{vozMal=1;if(M)aviso('Voz parada');o.falhou&&o.falhou()}},livre+3000);
  ocup=t0+(LAT+ndur(t,c)+k.rabo+.6)*1000;
@@ -902,7 +961,65 @@ let geracao=0;const cala=()=>{geracao++;calib=0;try{speechSynthesis.cancel()}cat
 // som quase inaudível: mantém o Bluetooth do intercomunicador acordado (senão come a primeira sílaba)
 let AX=null;const acorda=()=>{try{if(!AX){AX=new (window.AudioContext||window.webkitAudioContext)();const o=AX.createOscillator(),g=AX.createGain();o.frequency.value=55;g.gain.value=.004;o.connect(g).connect(AX.destination);o.start()}AX.resume()}catch(e){}};
 const adorme=()=>{try{AX&&AX.suspend()}catch(e){}};
-let WL=null;const ecOn=async()=>{try{WL=await navigator.wakeLock.request('screen')}catch(e){}};let saiuP=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)saiuP=Date.now();else if(M||APP.anda){ecOn();if(M&&Date.now()-saiuP>3000&&performance.now()>ocup)fala('Página retomada',NORMAL)}});
+// Uma única reserva. Um pedido que termine depois de sair não pode ficar activo.
+let WL=null,pedidoWL=null,epocaWL=0,manterWL=false,suspensa=false;
+let gps28=false,retorno28=false,aviso28=null,alarme28=0;
+const falhaWL=()=>{const f=$('wl28');if(f)f.hidden=!M||!!WL||!!pedidoWL||document.hidden};
+function ecOff(){
+  manterWL=false;epocaWL++;pedidoWL=null;
+  const l=WL;WL=null;
+  if(l)Promise.resolve(l.release()).catch(()=>{});
+  falhaWL();
+}
+function ecOn(){
+  manterWL=true;
+  if(document.hidden||WL||pedidoWL)return;
+  const g=++epocaWL;
+  pedidoWL=Promise.resolve().then(()=>navigator.wakeLock.request('screen')).then(l=>{
+    if(g!==epocaWL||document.hidden||!manterWL)return l.release();
+    WL=l;
+    l.addEventListener('release',()=>{
+      if(WL!==l)return;
+      WL=null;falhaWL();if(M)acende();
+    },{once:true});
+  }).catch(()=>{}).finally(()=>{
+    if(g===epocaWL){pedidoWL=null;falhaWL();if(M&&!WL)acende();}
+  });
+  falhaWL();return pedidoWL;
+}
+// Este aviso não ocupa o relógio nem a calibração das notas. A nota interrompe-o.
+function interrompeAviso(){
+  if(!aviso28)return;
+  aviso28=null;clearTimeout(alarme28);
+  try{speechSynthesis.cancel()}catch(e){}
+}
+function avisaRetoma(){
+  if(!(gps28||retorno28)||!M||document.hidden||fora.on||!TTS||performance.now()<ocup||
+    speechSynthesis.speaking||speechSynthesis.pending||!/^pt(?:[-_]|$)/i.test(VZ?.lang||''))return;
+  const texto=gps28?'Sem posição GPS':'Página retomada';
+  gps28=retorno28=false;
+  try{
+    const u=aviso28=new SpeechSynthesisUtterance(texto);
+    u.voice=VZ;u.lang=VZ.lang;u.rate=ritmo(NORMAL);
+    u.onend=u.onerror=()=>{if(aviso28===u){clearTimeout(alarme28);aviso28=null}};
+    alarme28=setTimeout(interrompeAviso,4000);speechSynthesis.speak(u);
+  }catch(e){interrompeAviso()}
+}
+function suspende28(){
+  if(suspensa)return;
+  suspensa=true;interrompeAviso();retorno28=false;
+  if(cont!==null&&!M)cancela();
+  if(M){claro();desarmaFim()}
+  if(manterWL){ecOff();manterWL=true}
+}
+function retoma28(){
+  if(document.hidden||!suspensa)return;
+  suspensa=false;
+  if(manterWL||M||APP.anda)ecOn();
+  if(M){acorda();retorno28=true;acende()}
+}
+document.addEventListener('visibilitychange',()=>document.hidden?suspende28():retoma28());
+addEventListener('pagehide',suspende28);addEventListener('pageshow',retoma28);
 // ---------- estado ----------
 /* v24: alarme de saída da rota (cruzamento falhado). Só conta depois de teres estado na rota; >25 m durante 2 s com GPS bom; volta abaixo de 15 m.
    Medido nas 6 voltas de 27/12: nenhum falso alarme a meio do troço. */
@@ -922,11 +1039,22 @@ function inicio(){M=null;largaGPS();APP.volta()}
 function duplo(b,f){const x=b.textContent;let h=0;b.classList.remove('c');b.onclick=()=>{if(b.classList.contains('c')){clearTimeout(h);f();return}b.classList.add('c');b.textContent='Confirmar';h=setTimeout(()=>{b.classList.remove('c');b.textContent=x},3000)}}
 function abre(q){r=q;noFim=false;APP.noFim&&APP.noFim(false);piso(PISO);s=0;v=0;kf=1;fix=null;ecra('pro');$('pn').textContent=r.nome||r.n;$('gps').textContent='À procura do GPS…';$('gps').className='';$('gp2').textContent='';dmin=null;pode='Ainda não há GPS. Espera uns segundos num sítio aberto.';$('bpr').classList.add('nao');$('gp3').textContent=AC?`Acerto da voz: ${v1(AC)} s (põe-se a zero no início)`:'';acorda();ecOn();pedeGPS();calibra();preso()}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>piso(b.dataset.p));
-function largaGPS(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
+let epPos=0,paradoNaPartida=null;
+function largaGPS(){++epPos;paradoNaPartida=null;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
 function pedeGPS(){largaGPS();if(!navigator.geolocation){$('gps').textContent='Este telemóvel não dá o GPS a esta página.';$('gps').className='mau';return}
- watch=navigator.geolocation.watchPosition(leGPS,e=>{const t=e.code===1?'Sem autorização para a localização. Autoriza-a no Chrome e volta a entrar.':'Sem sinal de GPS. Vai para um sítio aberto.';if(!M){$('gps').textContent=t;$('gps').className='mau';pode=t;$('bpr').classList.add('nao')}else if(VO)VO.err.push([Date.now(),e.code])},{enableHighAccuracy:true,maximumAge:0,timeout:8000})}
-function leGPS(p){const c=p.coords,[x,y]=xy(c),ag=Date.now(),cru=(ag-p.timestamp)/1000;dmin=dmin==null?cru:Math.min(dmin,cru);const idade=Math.max(0,Math.min(3,dmin>=0&&dmin<=.7?cru:cru-dmin+.2));   // se a hora do telemóvel e a do GPS não batem, conta só a diferença entre leituras
- if(!M){const d0=Math.hypot(x,y),[d,q]=proj(x,y,1,1e9);const boa=c.accuracy<=15;$('gps').className=boa?'bom':'mau';$('gps').textContent=`GPS ±${Math.round(c.accuracy)} m`+(boa?'':' · espera que melhore');noFim=d0>=40&&d<40&&(q>r.tot-60||!r.ev.some(e=>e[2]>=q+5));APP.noFim&&APP.noFim(noFim);$('gp2').textContent=noFim?'Estás no fim desta rota, não na partida.':d0<40?'Estás na partida.':d<40?`Estás no troço, no km ${km(q)}. As notas começam daí.`:`Estás a ${d0>=1000?(d0/1000).toFixed(1).replace('.',',')+' km':Math.round(d0/10)*10+' m'} da partida.`;fix={t:ag,s:d<40&&d0>=40?q:0,d,acc:c.accuracy};pode=noFim?'Estás no fim desta rota, não na partida.':d<40||d0<40?'':'Estás fora do troço: não posso dar as notas daqui.';$('bpr').classList.toggle('nao',!!pode);return}
+ const ep=epPos;
+ watch=navigator.geolocation.watchPosition(p=>{if(ep===epPos)leGPS(p)},e=>{if(ep!==epPos)return;paradoNaPartida=null;const t=e.code===1?'Sem autorização para a localização. Autoriza-a no Chrome e volta a entrar.':'Sem sinal de GPS. Vai para um sítio aberto.';if(!M){$('gps').textContent=t;$('gps').className='mau';pode=t;$('bpr').classList.add('nao')}else if(VO)VO.err.push([Date.now(),e.code])},{enableHighAccuracy:true,maximumAge:0,timeout:8000})}
+function leGPS(p){gps28=false;if(aviso28?.text==='Sem posição GPS')interrompeAviso();const c=p.coords,[x,y]=xy(c),ag=Date.now(),cru=(ag-p.timestamp)/1000;dmin=dmin==null?cru:Math.min(dmin,cru);const idade=Math.max(0,Math.min(3,dmin>=0&&dmin<=.7?cru:cru-dmin+.2));   // se a hora do telemóvel e a do GPS não batem, conta só a diferença entre leituras
+ if(!M){const d0=Math.hypot(x,y),[d,q]=proj(x,y,1,1e9);const boa=Number.isFinite(c.accuracy)&&c.accuracy>=0&&c.accuracy<=15;
+ const recente=Number.isFinite(cru)&&cru-dmin<=3;   // a hora do telemóvel e a do GPS podem não bater: conta a diferença para a leitura mais fresca
+ const arranque=APP.anda?(paradoNaPartida??=Guia.chegada(r.p[0],null))({
+   lat:c.latitude,lon:c.longitude,t:p.timestamp+(dmin>=0&&dmin<=.7?0:dmin*1000),precisao:c.accuracy,velocidade:c.speed
+ }):true;
+ $('gps').className=boa?'bom':'mau';$('gps').textContent=`GPS ±${Math.round(c.accuracy)} m`+(boa?'':' · espera que melhore');noFim=d0>=40&&d<40&&(q>r.tot-60||!r.ev.some(e=>e[2]>=q+5));APP.noFim&&APP.noFim(noFim);$('gp2').textContent=noFim?'Estás no fim desta rota, não na partida.':d0<40?'Estás na partida.':d<40?`Estás no troço, no km ${km(q)}. As notas começam daí.`:`Estás a ${d0>=1000?(d0/1000).toFixed(1).replace('.',',')+' km':Math.round(d0/10)*10+' m'} da partida.`;fix={t:ag-Math.max(0,cru-dmin)*1000,s:d<40&&d0>=40?q:0,d,acc:c.accuracy};
+ pode=noFim?'Estás no fim desta rota, não na partida.':!recente?'Espera uma posição GPS recente.':!boa?'Espera que a precisão do GPS melhore.':
+      !arranque?'Pára na partida e aguarda GPS estável.':d<40||d0<40?'':'Estás fora do troço. Não posso dar as notas daqui.';
+ if(APP.anda)$('gp2').textContent=pode||'Na partida, carro parado.';
+ $('bpr').classList.toggle('nao',!!pode);return}
  if(M!=='gps')return;
  const i=ix(s),jan=Math.max(60,v*5);let [d,q]=proj(x,y,i-15,i+Math.ceil(jan/2));if(d>40){const g=proj(x,y,1,1e9);if(g[0]<25){prox=prox&&Math.abs(g[1]-prox.s)<80?{s:g[1],n:prox.n+1}:{s:g[1],n:1};if(prox.n>=3){[d,q]=g;prox=null;s=q;contra={on:0,ext:q,dito:0};salta()}}}else prox=null;
  let vs=c.speed;if(vs==null||vs<0||isNaN(vs)){vs=fix&&ag>fix.t+300?Math.max(0,(q-fix.s)/((ag-fix.t)/1000)):v}
@@ -952,25 +1080,59 @@ function sentido(q,d,acc){if(d>LONGE||acc>25||fora.on)return;const ag=Date.now()
  if(ag-contra.dito>=REPETE){contra.dito=ag;apita();cala();const g=geracao;setTimeout(()=>{if(g===geracao&&contra.on)fala('Atenção, sentido contrário',NORMAL)},700)}}
 const sinal=(k,t)=>{$('sg').className=k;$('sg').textContent=t};const aviso=t=>{$('av').hidden=!t;$('av').textContent=t;if(t)acende()};
 /* especial em notas: ecrã todo preto (com o ecrã apagado no botão o Android pára o GPS e a voz). Um toque mostra a nota 6 s; um aviso acende-o; no fim acende sozinho. */
-let PR=0;const claro=()=>{clearTimeout(PR);$('preto').hidden=true},escurece=()=>{clearTimeout(PR);if(M&&APP.preto!==false&&!$('and').hidden){if($('av').hidden&&!$('sai').classList.contains('c'))$('preto').hidden=false;else PR=setTimeout(escurece,4000)}},acende=()=>{claro();if(M)PR=setTimeout(escurece,6000)};$('preto').onclick=acende;$('and').addEventListener('pointerdown',()=>{if(M)acende()});
-// o «retroceder» do Android nunca fecha a app a meio: na volta equivale a tocar em «Terminar» (duas vezes para sair)
+let PR=0,protegerAte=0;
+const claro=()=>{clearTimeout(PR);$('preto').hidden=true;$('and').inert=false};
+function escurece(){
+  clearTimeout(PR);
+  if(!M||APP.preto===false||$('and').hidden||document.hidden)return;
+  if(!WL||!$('av').hidden||$('sai').classList.contains('c')){
+    PR=setTimeout(escurece,4000);return;
+  }
+  $('and').inert=true;$('preto').hidden=false;
+}
+function acende(){claro();if(M&&!document.hidden)PR=setTimeout(escurece,6000)}
+function revelar(){protegerAte=performance.now()+250;desarmaFim();acende()}
+$('preto').onclick=revelar;
+$('preto').tabIndex=0;
+$('preto').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();revelar()}};
+$('and').addEventListener('pointerdown',()=>{if(M)acende()});
+$('and').addEventListener('click',e=>{
+  if(!$('preto').hidden||!$('cd').hidden||performance.now()<protegerAte){
+    e.stopImmediatePropagation();e.preventDefault();
+  }
+},true);
+// Retroceder no preto só mostra a nota. Não arma a saída por baixo do ecrã.
 const preso=()=>{try{history.pushState({cp:1},'')}catch(e){}};
-addEventListener('popstate',()=>{if(!$('cd').hidden&&!M){cancela();return}if(M){preso();acende();$('sai').click();return}APP.atras&&APP.atras()});
+addEventListener('popstate',()=>{if(!$('cd').hidden&&!M){cancela();return}if(M){preso();if(!$('preto').hidden){revelar();return}if(!$('cd').hidden)return;acende();$('sai').click();return}APP.atras&&APP.atras()});
 // ---------- partida ----------
-$('bpr').onclick=()=>{if(noFim&&APP.inverte&&APP.inverte())return;if(!pode&&fix&&Date.now()-fix.t>6000)pode='O GPS deixou de dar posição. Espera que volte.';if(pode){$('gps').textContent=pode;$('gps').className='mau';$('gp2').textContent='Para ouvir as notas em casa usa «Ensaiar sem GPS».';navigator.vibrate&&navigator.vibrate([80,60,80]);return}parte('gps')};$('ens').onclick=()=>parte('ensaio');
-function parte(m){$('pro').classList.remove('n');preso();acorda();ecOn();cala();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
+$('bpr').onclick=()=>{if(noFim&&APP.inverte&&APP.inverte())return;if(!pode&&fix&&Date.now()-fix.t>3000)pode='O GPS deixou de dar posição. Espera que volte.';if(pode){$('gps').textContent=pode;$('gps').className='mau';$('gp2').textContent=APP.anda?'':'Para ouvir as notas em casa usa «Ensaiar sem GPS».';navigator.vibrate&&navigator.vibrate([80,60,80]);return}parte('gps')};$('ens').onclick=()=>parte('ensaio');
+function parte(m){if(M||cont!==null||document.hidden||$('pro').hidden)return;desarmaFim();protegerAte=0;$('cdx').hidden=false;$('pro').classList.remove('n');preso();acorda();ecOn();cala();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
  if(m==='ensaio')largaGPS();s=m==='gps'&&fix?fix.s:0;ecra('and');cur=-1;it=0;ult=-1;salta();botoes();aviso('');sinal(m==='gps'?'bom':'',m==='gps'?'GPS':'Ensaio');mostra();
- const W=[['cinco','5'],['quatro','4'],['três','3'],['dois','2'],['um','1'],['vai','VAI']];let k=0;const passo=()=>{const w=W[k++];$('cd').hidden=false;$('cdn').textContent=w[1];$('cdn').style.fontSize=w[1].length>1?'min(34vw,60vh)':'';fala(w[0],NORMAL);if(k<W.length)cont=setTimeout(passo,1000);else{anda(m);cont=setTimeout(()=>{$('cd').hidden=true;escurece()},700)}};
+ const W=[['cinco','5'],['quatro','4'],['três','3'],['dois','2'],['um','1'],['vai','VAI']];let k=0;
+ const g=geracao;
+ const passo=()=>{
+   if(g!==geracao||M)return;
+   if(document.hidden||k===W.length-1&&m==='gps'&&(!fix||Date.now()-fix.t>3000||pode||fix.acc>15))return cancela();
+   const w=W[k++];$('cd').hidden=false;$('cdn').textContent=w[1];
+   $('cdn').style.fontSize=w[1].length>1?'min(34vw,60vh)':'';
+   fala(w[0],NORMAL,{morta:()=>g!==geracao||k<W.length&&$('cd').hidden});
+   if(k<W.length){cont=setTimeout(passo,1000);return}
+   $('cdx').hidden=true;anda(m);falhaWL();
+   cont=setTimeout(()=>{cont=null;$('cd').hidden=true;escurece()},700);
+ };
  $('cdx').onclick=cancela;passo()}
-function cancela(){clearTimeout(cont);$('cd').hidden=true;cala();APP.cancela()}
-function anda(m){M=m;contra={on:0,ext:0,dito:0};fora={dentro:0,desde:0,on:0,dito:0,d:0};anc=null;v=0;kf=1;VO={app:'c1',rota:r.n,z:r.z,sd:r.sd,piso:PISO,modo:m,ini:Date.now(),s0:Math.round(s),ac0:AC,fix:[],voz:[],err:[],ac:[],fora:[],ua:navigator.userAgent,cal:Object.assign({k:+KV.toFixed(3)},calDe()),lat:+LAT.toFixed(2)};let ant=performance.now(),gr=0,par=0;clearInterval(tick);
+function cancela(){
+  if(M||$('cd').hidden)return;
+  clearTimeout(cont);cont=null;$('cd').hidden=true;cala();APP.cancela()
+}
+function anda(m){M=m;contra={on:0,ext:0,dito:0};if(m==='gps')APP.partiu?.();fora={dentro:0,desde:0,on:0,dito:0,d:0};anc=null;v=0;kf=1;VO={app:'c1',rota:r.n,z:r.z,sd:r.sd,piso:PISO,modo:m,ini:Date.now(),s0:Math.round(s),ac0:AC,fix:[],voz:[],err:[],ac:[],fora:[],ua:navigator.userAgent,cal:Object.assign({k:+KV.toFixed(3)},calDe()),lat:+LAT.toFixed(2)};let ant=performance.now(),gr=0,par=0;clearInterval(tick);
  tick=setInterval(()=>{const a=performance.now(),dt=Math.min(1,(a-ant)/1000);ant=a;const vp=vpr(s);
   if(M==='ensaio'){v=vp;kf=1;s=Math.min(r.tot,s+v*dt);if(a-gr>1000)VO.fix.push([Date.now()-VO.ini,null,null,0,+v.toFixed(1),null,Math.round(s),0,0])}
-  else{const sem=fix?(Date.now()-fix.t)/1000:99;if(v>.5&&sem<10&&!(fix&&fix.d>40)&&!fora.on)s=Math.min(r.tot,s+(v>1.5?vp*kf:v)*dt);if(sem>3)sinal('mau',sem>=10?'Sem GPS':'GPS fraco');if(sem>=10&&$('av').hidden){aviso('Sem GPS · notas paradas');fala('Sem posição GPS',NORMAL)}}
+  else{const sem=fix?(Date.now()-fix.t)/1000:99;if(v>.5&&sem<10&&!(fix&&fix.d>40)&&!fora.on)s=Math.min(r.tot,s+(v>1.5?vp*kf:v)*dt);if(sem>3)sinal('mau',sem>=10?'Sem GPS':'GPS fraco');if(sem>=10&&$('av').hidden){aviso('Sem GPS · notas paradas');gps28=true}}
   if(a-gr>1000){gr=a;if((par=(par+1)%5)===0)guarda('c1-curso',VO)}
   if(ult>=0&&s<sUlt-60)salta();
   if(M==='gps'&&(!anc||Math.abs(s-anc[0])>8)){if(anc&&a-anc[1]>5000&&ult>=0&&it===ult+1&&r.ev[ult][2]>s+10)it=ult;anc=[s,a]}   // paragem de mais de 5 s: a nota que ainda não passaste volta a ser dita
-  voz();mostra();if(s>=r.tot-3&&VO)termina(true)},100)}
+  voz();mostra();if(s>=r.tot-3&&VO)termina(true);else avisaRetoma()},100)}
 // ---------- a voz: começa E segundos antes da travagem ----------
 function salta(){it=0;while(it<r.ev.length&&r.ev[it][2]<s+5)it++;ult=-1}
 function voz(){if(fora.on||contra.on)return;while(it<r.ev.length&&r.ev[it][2]<s-4){VO.voz.push({n:it,t:Date.now()-VO.ini,s:Math.round(s),perdida:1});it++}
@@ -990,16 +1152,29 @@ function sinais(h){const d=new DOMParser().parseFromString(h,'text/html').queryS
   return `<span class="i${k}"><svg viewBox="0 0 ${seta?100:48} 74" fill="none" stroke="currentColor" stroke-width="13"><path d="${seta?'M4 37H92M62 8L94 37L62 66':canto?'M8 74V8H46':abre?'M42 6L8 37L42 68':'M6 6L40 37L6 68'}"/></svg></span>`}).join('')}
 const montaR=r=>{r.k=[Math.cos(r.p[0][0]*KO)*111320,110540];r.x=r.p.map(q=>[(q[1]-r.p[0][1])*r.k[0],(q[0]-r.p[0][0])*r.k[1]]);r.d=[0];for(let i=1;i<r.x.length;i++)r.d.push(r.d[i-1]+2);const f=r.tot/r.d.at(-1);r.d=r.d.map(q=>q*f);r.T=[0];for(let i=1;i<r.vp.length;i++)r.T.push(r.T[i-1]+2/Math.max(1,r.vp[i-1]/3.6));r.Ts={};for(const p in r.vps){const T=[0],q=r.vps[p];for(let i=1;i<q.length;i++)T.push(T[i-1]+2/Math.max(1,q[i-1]/3.6));r.Ts[p]=T};const q=r;q.nt=q.tk.slice(1).map((t,k)=>{const e=q.ev.find(e=>!e[4]&&e[6]<=t[1]&&e[7]>=t[1]),px=q.tk[k+2];return{h:sinais(t[0]),s:t[1],f:e&&!(px&&px[1]<=e[7])?e[7]:t[1]}});q.nt.push({h:'<span class="i">Final</span>',s:q.tot,f:q.tot,z:1});return r};
 let cur=-1;
-function cabe(){const n=$('nota'),b=$('nb');let f=Math.min(300,b.clientHeight*.72,b.clientWidth*.62);for(;f>30;f*=.95){n.style.fontSize=f+'px';if(n.scrollHeight<=b.clientHeight&&[...n.children].every(c=>c.offsetLeft+c.offsetWidth<=n.clientWidth+n.offsetLeft+2))break}}
+function cabe(){const n=$('nota'),b=$('nb');let f=Math.min(300,b.clientHeight*.72,b.clientWidth*.62);for(;f>30;f*=.95){n.style.fontSize=f+'px';if(n.scrollWidth<=b.clientWidth&&n.scrollHeight<=b.clientHeight&&[...n.children].every(c=>c.offsetLeft+c.offsetWidth<=n.clientWidth+n.offsetLeft+2))break}}
 function qual(){const L=r.nt;let k=L.findIndex(q=>s<=q.f+6);if(k<0)k=L.length-1;const e=ult>=0?r.ev[ult]:null;if(e&&!e[4]){const w=L.findIndex(q=>q.s>=e[6]);if(w>k)k=w}return k}   // muda quando passas a nota ou quando a voz diz a seguinte
 function marca(){const k=qual();if(k===cur)return;cur=k;const L=r.nt;$('nota').innerHTML=L[k].h;$('idx').textContent=L[k].z?'Final':`Nota ${k+1}/${L.length-1}`;const m=innerWidth>innerHeight&&innerHeight<=620?Math.max(1,Math.floor((innerHeight-230)/50)):innerHeight>780?4:innerHeight>690?3:2;$('ls').innerHTML=L.slice(k+1,k+1+m).map(q=>`<div class="li"><div class="nt">${q.h}</div><span>${km(q.s)}</span></div>`).join('');document.querySelectorAll('.li .nt').forEach(e=>{const w=[...e.children].at(-1);const q=w.offsetLeft+w.offsetWidth-e.offsetLeft;if(q>e.clientWidth)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*e.clientWidth/q*.98+'px'})}
 const refaz=()=>{if(!$('and').hidden){cur=-1;mostra()}};addEventListener('resize',refaz);if(document.fonts){document.fonts.load('800 40px "Barlow Condensed"');document.fonts.ready.then(refaz)}
 function mostra(){const c0=cur;marca();const d=r.nt[cur].s-s,a=d<5,nx=r.nt[cur+1],q=a?(nx?nx.s-s:-1):d,fm=x=>(x>=20?Math.round(x/10)*10:Math.round(x/5)*5)+' m',tx=q>=5?fm(q)+(a?'<small>seguinte</small>':''):'';if($('dist').innerHTML!==tx)$('dist').innerHTML=tx;$('dist').classList.toggle('seg',a);   /* v11: dentro da nota em curso, os metros até à nota SEGUINTE, a cinzento */$('kv').textContent=Math.round(v*3.6)+' km/h';$('kk').textContent='km '+km(s);$('tt').textContent=VO?mmss((Date.now()-VO.ini)/1000):'0:00';if(cur!==c0)cabe()}
 function botoes(){const t=AC?`acerto ${v1(AC)} s`:'';$('mcs').textContent=AC>0?t:'';$('mts').textContent=AC<0?t:'';$('mcs').hidden=!(AC>0);$('mts').hidden=!(AC<0)}
 const acerto=d=>{AC=Math.max(-2,Math.min(3,Math.round((AC+d)*2)/2));guarda('cp3-ac',AC);if(VO)VO.ac.push([Date.now()-VO.ini,AC]);botoes();navigator.vibrate&&navigator.vibrate(60)};$('mc').onclick=()=>acerto(.5);$('mt').onclick=()=>acerto(-.5);$('rep').onclick=()=>{if(ult>=0&&performance.now()>ocup)fala(r.ev[ult][0].replace(/^\d+,\s*/,'').replace(/\s*\|\s*/g,' '),NORMAL)}   // sem a distância: já não é verdade;
-let sc=null;$('sai').onclick=()=>{const b=$('sai');if(b.classList.contains('c')){clearTimeout(sc);b.classList.remove('c');b.textContent='Terminar';termina(false);return}b.classList.add('c');b.textContent='Outra vez para terminar';sc=setTimeout(()=>{b.classList.remove('c');b.textContent='Terminar'},3000)};
+let sc=null,armado28=0;
+function desarmaFim(){
+  clearTimeout(sc);const b=$('sai');b.classList.remove('c');b.textContent='Terminar';
+}
+$('sai').onclick=()=>{
+  if(!M)return;
+  const b=$('sai');
+  if(b.classList.contains('c')){
+    if(performance.now()-armado28<250)return;
+    desarmaFim();termina(false);return
+  }
+  armado28=performance.now();b.classList.add('c');b.textContent='Confirmar fim';
+  sc=setTimeout(desarmaFim,3000)
+};
 // ---------- fim e gravação ----------
-function termina(ok){clearInterval(tick);tick=null;const V=VO;VO=null;M=null;largaGPS();if(!V){APP.volta();return}V.fim=Date.now();V.ok=ok;if(!ok)cala();setTimeout(()=>{if(APP.anda||M||!$('pro').hidden)return;adorme();try{WL&&WL.release()}catch(e){}},ok&&!APP.anda?6000:0);claro();try{localStorage.removeItem('c1-curso')}catch(e){}APP.fim(V,ok,r)}
+function termina(ok){clearTimeout(cont);cont=null;$('cd').hidden=true;desarmaFim();gps28=retorno28=false;interrompeAviso();claro();clearInterval(tick);tick=null;const V=VO;VO=null;M=null;falhaWL();largaGPS();if(!V){APP.volta();return}V.fim=Date.now();V.ok=ok;if(!ok)cala();const gFim=epocaWL;setTimeout(()=>{if(APP.anda||M||gFim!==epocaWL||!$('pro').hidden)return;adorme();ecOff()},ok&&!APP.anda?6000:0);claro();try{localStorage.removeItem('c1-curso')}catch(e){}APP.fim(V,ok,r)}
 window._cp={get s(){return s},get v(){return v},get it(){return it},get M(){return M},get r(){return r},set lat(x){LAT=x}};
 
 /* CoNotes no telemóvel: liga-se uma vez ao PC pelo código QR, fica sempre igual a ele e funciona sem rede.
@@ -1035,32 +1210,41 @@ function pinta(){({lista,rota:rotaE,lig:ligE,rb:rbE,pausa:pausaE,parou:parouE,et
 function lista(){if(!SEG)return lar(`<div class="meio"><img src="simbolo.svg" alt="" width="120"><h1>CoNotes</h1><p>No PC, abre <b>Telemóvel</b> e aponta a câmara deste telemóvel para o código.</p><p class="mut">Só se faz uma vez.</p></div>`);
   const ral=I?I.ral:[],ro=I?I.rotas:[];lar(`<h1>CoNotes</h1><p id="est"></p><p id="fil" class="es" hidden></p>${T.guardado?`<button class="ac" id="rt"><span>Continuar ${esc(T.guardado)}</span><small>em pausa</small></button>`:''}${ral.length?'<h5>Rallies</h5>':''}${ral.map(r=>`<button data-r="${esc(r.id)}"><span>${esc(r.n)}</span><small>${r.L.length} ${r.L.length===1?'especial':'especiais'}</small></button>`).join('')}${ro.length?'<h5>Rotas</h5>':''}${ro.map(r=>`<button data-r="${esc(r.id)}"><span>${esc(r.nome[0])}</span><small>${nk(r.km)} km</small></button>`).join('')}${esp}${PW?'<button id="pw">Pôr o CoNotes no ecrã inicial</button>':''}<div class="gt"><button id="tv">Testar a voz</button>${AC?`<button id="ac0">Acerto da voz: ${v1(AC)} s</button>`:''}</div><p class="es">${esc(APP.vinfo||'')}</p>`);
   qq('[data-r]').forEach(b=>b.onclick=()=>{const m=T.guardado;T={ec:'rota',id:b.dataset.r,inv:0,md:le('c1-md',0),guardado:m};const r=rota(T.id);if(r&&r.so)T.md=1;history.pushState(1,'');pinta()});
-  liga('#rt',async()=>{const d=await BD.le('ral');if(!d)return vai('lista');T=d;T.p0=T.p0||Date.now();pinta()});liga('#tv',()=>{acorda();cala();fala('80, esquerda 2 tarde, não corta',NORMAL);calibra()});liga('#ac0',()=>{AC=0;guarda('cp3-ac',0);pinta()});liga('#pw',()=>{PW.prompt();PW=null;pinta()})}
+  liga('#rt',async()=>{const d=await BD.le('ral');if(!d)return vai('lista');T={...d,ec:'pausa',an:d.ec==='pausa'?d.an:d.ec==='rb'?'parou':d.ec};T.p0=T.p0||Date.now();pinta()});liga('#tv',()=>{acorda();cala();fala('80, esquerda 2 tarde, não corta',NORMAL);calibra()});liga('#ac0',()=>{AC=0;guarda('cp3-ac',0);pinta()});liga('#pw',()=>{PW.prompt();PW=null;pinta()})}
 function rotaE(){const y=I&&I.ral.find(r=>r.id===T.id),r=rota(T.id);if(!r&&!y)return T={ec:'lista',guardado:T.guardado},pinta();const so=y?y.L.every(([z])=>(rota(z)||{}).so):r.so,misto=y&&!so&&y.L.some(([z])=>(rota(z)||{}).so);
   lar(`<h1>${esc(y?y.n:r.nome[T.inv])}</h1><p>${y?`${y.L.length} ${y.L.length===1?'especial':'especiais'}, partida às ${esc(y.h)}`:nk(r.km)+' km'}</p>${y?y.L.map(([z,d],k)=>`<p>${k+1}. ${esc(nomeS(z,d))}</p>`).join(''):`<h5>Sentido</h5><div class="pi"><button data-iv="0" class="${T.inv?'':'on'}">Normal</button><button data-iv="1" class="${T.inv?'on':''}">Inverso</button></div>`}
   ${so?'<p class="mut">Só tem roadbook. As notas calculam-se no PC.</p>':`<h5>${y?'Especiais em':'Modo'}</h5><div class="pi"><button data-md="0" class="${T.md?'':'on'}">Notas</button><button data-md="1" class="${T.md?'on':''}">Roadbook</button></div>${misto&&!T.md?'<p class="mut">As que ainda não têm notas fazem-se em roadbook.</p>':''}`}${T.md?'':`<h5>Piso</h5><div class="pi">${PI.map(([p,t])=>`<button data-pp="${p}" class="${PISO===p?'on':''}">${t}</button>`).join('')}</div>`}${esp}<button class="gd" id="pr">${y?'Começar':'Avançar'}</button>${y||T.md?'':'<button class="c" id="en">Ensaiar sem GPS</button>'}<button class="c" id="vo">Voltar</button>`);
-  qq('[data-iv]').forEach(b=>b.onclick=()=>{T.inv=+b.dataset.iv;pinta()});qq('[data-md]').forEach(b=>b.onclick=()=>{T.md=+b.dataset.md;guarda('c1-md',T.md);pinta()});qq('[data-pp]').forEach(b=>b.onclick=()=>{piso(b.dataset.pp);pinta()});liga('#vo',larV);liga('#pr',()=>y?comeca(y):uma(0));liga('#en',()=>uma(1))}
-const larV=async()=>{paraG();APP.anda=0;T={ec:'lista'};const d=await BD.le('ral').catch(()=>null);T.guardado=d&&I&&I.ral.some(r=>r.id===d.r0.id)?d.r0.n:'';sair();pinta();jaS(200)};
-const sair=()=>{adorme();try{WL&&WL.release()}catch(e){}};
+  qq('[data-iv]').forEach(b=>b.onclick=()=>{T.inv=+b.dataset.iv;pinta()});qq('[data-md]').forEach(b=>b.onclick=()=>{T.md=+b.dataset.md;guarda('c1-md',T.md);pinta()});qq('[data-pp]').forEach(b=>b.onclick=()=>{piso(b.dataset.pp);pinta()});liga('#vo',larV);liga('#pr',()=>{if(T.ec==='rota')return y?comeca(y):uma(0)});liga('#en',()=>uma(1))}
+const larV=async()=>{paraG();largaGPS();cala();APP.anda=0;T={ec:'lista'};const d=await BD.le('ral').catch(()=>null);T.guardado=d&&I&&I.ral.some(r=>r.id===d.r0.id)?d.r0.n:'';sair();pinta();jaS(200)};
+const sair=()=>{adorme();ecOff()};
 /* ---------- uma especial, em notas ou em roadbook ---------- */
 async function rotaN(z,d){const R=rota(z),x=await ficha(R.f);if(!x)throw 0;const s=x.sent[d];return{R,s}}
 async function uma(ensaio){const z=T.id,d=T.inv;T.ens=ensaio;await especial(z,d,T.md)}
-async function especial(z,d,md){let x;try{x=await rotaN(z,d)}catch(e){return diz('Esta rota ainda não chegou ao telemóvel. Abre-a com rede.')}
+async function especial(z,d,md){const ep=++epVista;let x;try{x=await rotaN(z,d);if(ep!==epVista)return}catch(e){return diz('Esta rota ainda não chegou ao telemóvel. Abre-a com rede.')}
   T.z=z;T.d=d;T.rb=md||x.R.so?1:0;paraG();APP.anda=!!T.r0;
-  if(T.rb){if(!x.s.livro)return diz('O roadbook desta rota ainda não chegou. Abre o CoNotes no PC, com Internet.');T.ec='rb0';return espera(x)}
-  T.ec='esp';const nn='Rota '+x.s.n%100+(x.s.n>100&&x.s.n<200||x.s.n>1000&&x.s.n%2===0?' inversa':'');const o={n:nn,nome:x.R.nome[d],z,sd:d,f:x.s.n,tot:x.s.tot,p:x.s.p,vps:x.s.vps,evs:x.s.evs,vp:x.s.vps.s,ev:x.s.evs.s,tk:x.s.tk};T0=o;abre(montaR({...o}));botoesP();if(T.ens)$('ens').click()}
-let T0=null;// a rota tal como veio do PC: segue com a volta, para se comparar sempre com as notas com que andaste
+  if(T.rb){if(!x.s.livro)return diz('O roadbook desta rota ainda não chegou. Abre o CoNotes no PC, com Internet.');T.ec='rb0';guardaR();return espera(x)}
+  T.ec='esp';guardaR();const nn='Rota '+x.s.n%100+(x.s.n>100&&x.s.n<200||x.s.n>1000&&x.s.n%2===0?' inversa':'');const o={n:nn,nome:x.R.nome[d],z,sd:d,f:x.s.n,tot:x.s.tot,p:x.s.p,vps:x.s.vps,evs:x.s.evs,vp:x.s.vps.s,ev:x.s.evs.s,tk:x.s.tk};T0=o;abre(montaR({...o}));botoesP();if(T.ens)$('ens').click()}
+const tiraL=k=>{try{localStorage.removeItem(k)}catch(e){}};let T0=null;// a rota tal como veio do PC: segue com a volta, para se comparar sempre com as notas com que andaste
 function botoesP(){const e=q('#prx'),ra=!!T.r0;e.innerHTML=ra?`<div class="gt"><button id="pz">Pausa</button><button id="et">Etapas</button></div>`:'<button class="c" id="vol">Voltar</button>';q('#pne').textContent=ra?`Especial ${T.i+1} de ${T.L.length}. Pára aqui: só começa quando carregares em «Pronto», com o carro parado.`:'';liga('#pz',pausa);liga('#et',etapas);liga('#vol',larV)}
 APP.noFim=x=>{const b=q('#bpr'),v=x&&!T.r0;b.textContent=v?'Fazer no sentido inverso':'Pronto';b.classList.toggle('inv',v)};APP.inverte=()=>{if(T.r0)return false;T.inv=1-T.d;T.id=T.z;especial(T.z,T.inv,0);return true};
 APP.volta=larV;APP.cancela=()=>{if(T.ens){T.ens=0;return T.r0?vai('esp'):vai('rota')}especial(T.z,T.d,0)};
-APP.atras=()=>{if(T.r0&&!['pausa','etapas','fim'].includes(T.ec))return preso(),pausa();if(T.ec==='etapas')return preso(),voltaE();if(T.ec==='pausa')return preso();if(T.ec!=='lista')larV()};
-APP.fim=async(V,ok,r)=>{const t=(V.fim-V.ini)/1000,ens=V.modo==='ensaio';if(!ens&&(ok||t>20)&&V.fix.length>5)await poeVolta({v:V,r:T0});T.ens=0;
+APP.atras=()=>{if(T.ec==='rb')return preso(),q('#pp')?.click();if(T.r0&&!['pausa','etapas','fim'].includes(T.ec))return preso(),pausa();if(T.ec==='etapas')return preso(),voltaE();if(T.ec==='pausa')return preso();if(T.ec!=='lista')larV()};
+APP.fim=async(V,ok,r)=>{const t=(V.fim-V.ini)/1000,ens=V.modo==='ensaio';if(!ens&&(ok||t>20)&&V.fix.length>5){guarda('c1-pend',V);if(await poeVolta({v:V,r:T0}))tiraL('c1-pend')}T.ens=0;
   if(!T.r0){sair();if(!ok)return T={...T,ec:'rota'},pinta();T.t=t;T.V=ens?null:V;return vai('fim')}
-  if(!ok)return vai('parou');T.ts[T.i]=t;T.de=T.z+'/'+T.d;guardaR();seguinte()};
-async function poeVolta(d){const id='v'+Math.round(d.v.ini).toString(36);try{await BD.poe(id,d);FILA.push(id)}catch(e){diz('Não consegui guardar esta volta: o telemóvel está sem espaço.')}jaS(300)}
+  if(!ok){guardaR('parou');return vai('parou')}T.ts[T.i]=t;T.de=T.z+'/'+T.d;seguinte()};
+async function poeVolta(d){const id='v'+Math.round(d.v.ini).toString(36);let ok=1;try{await BD.poe(id,d);if(!FILA.includes(id))FILA.push(id)}catch(e){ok=0;diz('Não consegui guardar esta volta. Fica à espera: abre outra vez o CoNotes para tentar de novo.')}jaS(300);return ok}
 /* ---------- GPS das ligações e do roadbook ---------- */
-const paraG=()=>{if(GW!=null)navigator.geolocation.clearWatch(GW);GW=null;if(VO2){try{VO2.fechar()}catch(e){}VO2=null}GU=null;clearInterval(PED);PED=null;POS=null};
-const agoraG=(f)=>{h0=0;GW=navigator.geolocation.watchPosition(p=>{const c=p.coords;POS={lat:c.latitude,lon:c.longitude,t:p.timestamp,velocidade:c.speed==null||isNaN(c.speed)?undefined:c.speed,precisao:c.accuracy,rumo:c.heading};f(POS)},e=>{T.gps=e.code===1?'Sem autorização para a localização. Autoriza-a no Chrome.':'Sem sinal de GPS.';pintaG()},{enableHighAccuracy:true,maximumAge:0,timeout:15000})};
+let epGPS=0,epVista=0;
+const paraG=()=>{++epGPS;++epVista;if(GW!=null)navigator.geolocation.clearWatch(GW);GW=null;if(VO2){try{VO2.fechar()}catch(e){}VO2=null}GU=null;clearInterval(PED);PED=null;POS=null};
+const agoraG=(f,erro)=>{const ep=++epGPS;let dm=null;h0=0;T.gps='';
+  const falha=e=>{if(ep!==epGPS)return;POS=null;
+    T.gps=e.code===1?'Sem autorização para a localização. Autoriza-a no Chrome.':'Sem sinal de GPS.';
+    if(erro)erro(T.gps);else pintaG()};
+  if(!navigator.geolocation)return falha({});
+  GW=navigator.geolocation.watchPosition(p=>{if(ep!==epGPS)return;const c=p.coords,at=Date.now()-p.timestamp;dm=dm==null?at:Math.min(dm,at);
+    POS={lat:c.latitude,lon:c.longitude,t:p.timestamp+(dm>=0&&dm<=700?0:dm),   // hora do telemóvel diferente da do GPS
+      velocidade:c.speed==null||isNaN(c.speed)?undefined:c.speed,precisao:c.accuracy,rumo:c.heading};
+    f(POS)},falha,{enableHighAccuracy:true,maximumAge:0,timeout:15000})};
 const metros=(a,b)=>{const k=Math.cos(a[0]*KO)*111320;return Math.hypot((b[1]-a[1])*k,(b[0]-a[0])*110540)},rumo=(a,b)=>(Math.atan2((b[1]-a[1])*Math.cos(a[0]*KO),b[0]-a[0])/KO+360)%360;
 const falaG=()=>Voz.notas({fala,cala,voz:()=>VZ});
 /* saiu da ligação: mostra onde está e o ponto mais perto do troço que falta. As indicações recomeçam sozinhas lá */
@@ -1068,32 +1252,69 @@ const perto=(P,s0,p)=>{let m=[1e9,null,0],s=0;for(let i=1;i<P.length;i++){s+=met
 function mapaF(P,p,alvo,dir){const k=Math.cos(p[0]*KO),X=a=>[(a[1]-p[1])*k*111320,-(a[0]-p[0])*110540],A=X(alvo),e=Math.max(120,Math.hypot(...A)*1.35),pt=a=>{const x=X(a);return(x[0]/e*150).toFixed(1)+','+(x[1]/e*150).toFixed(1)},perto1=P.filter(a=>{const x=X(a);return Math.abs(x[0])<e*2&&Math.abs(x[1])<e*2}),g=dir==null||isNaN(dir)?0:-dir;
   return`<svg class="mf" viewBox="-160 -160 320 320" role="img" aria-label="Mapa até à ligação"><g transform="rotate(${g})"><polyline points="${perto1.map(pt).join(' ')}" fill="none" stroke="#0B8DFF" stroke-width="7" stroke-linejoin="round"/><line x1="0" y1="0" x2="${pt(alvo).split(',')[0]}" y2="${pt(alvo).split(',')[1]}" stroke="#FFB20E" stroke-width="3" stroke-dasharray="7 7"/><circle cx="${pt(alvo).split(',')[0]}" cy="${pt(alvo).split(',')[1]}" r="9" fill="#FFB20E"/></g><path d="M0-15L11 13L0 6L-11 13Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>`}
 /* ---------- rally ---------- */
-const chE=(z,d)=>z+'/'+d,nE=j=>nomeS(...T.L[j]),porF=()=>T.L.map((_,j)=>j).filter(j=>T.ts[j]==null&&!T.sal[j]),guardaR=()=>{const{guardado,...x}=T;return BD.poe('ral',JSON.parse(JSON.stringify(x))).catch(()=>{})};
-async function comeca(y){T={ec:'lig',r0:y,md:T.md,L:y.L.map(x=>[...x]),i:-1,ts:[],sal:[],vt:0,de:'A'};try{T.Y=1;if(!await ficha(y.f))throw 0}catch(e){diz('Este rally ainda não chegou todo ao telemóvel. Abre-o com rede.');return larV()}acorda();calibra();seguinte()}
-function seguinte(){const k=porF()[0];if(k==null){if(!T.vt&&!T.ch){guardaR();return vai('ult')}return lig(-1)}lig(k)}
-async function lig(k){paraG();T.i=k;APP.anda=1;T.pf=0;ecOn();const Y=await ficha(T.r0.f),ch=T.de+'>'+(k<0?'B':chE(...T.L[k])),g=T.g=Y&&Y.lig[ch];T.ec='lig';T.s=0;T.gps='';T.est='a_localizar';T.fora=0;guardaR();
-  let alvo=null;if(k>=0){const x=await rotaN(...T.L[k]).catch(()=>null);alvo=x&&x.s.p[0]}else if(Y&&Y.B)alvo=Y.B.p;T.alvo=alvo;
-  if(g&&!g.m||!g&&!alvo)return chegou();T.C=null;
+const chE=(z,d)=>z+'/'+d,nE=j=>nomeS(...T.L[j]),porF=()=>T.L.map((_,j)=>j).filter(j=>T.ts[j]==null&&!T.sal[j]),guardaR=(an=T.ec==='pausa'?T.an:T.ec)=>{
+  if(!T.r0)return;
+  const {r0,md,L,i,ts,sal,vt,de,ch,p0,z,d}=T;
+  // Guardar o progresso. Ao reabrir, a acção «Continuar» recria os sensores e o guia.
+  return BD.poe('ral',structuredClone({ec:'pausa',an,r0,md,L,i,ts,sal,vt,de,ch,p0,z,d})).catch(()=>diz('Não consegui guardar o progresso do rally.'))
+};
+APP.partiu=()=>guardaR('parou');
+async function comeca(y){const ep=++epVista;T={ec:'lig',r0:y,md:T.md,L:y.L.map(x=>[...x]),i:-1,ts:[],sal:[],vt:0,de:'A'};try{T.Y=1;if(!await ficha(y.f))throw 0;if(ep!==epVista)return}catch(e){diz('Este rally ainda não chegou todo ao telemóvel. Abre-o com rede.');return larV()}acorda();calibra();seguinte()}
+function seguinte(){const k=porF()[0];if(k==null){if(!T.vt&&!T.ch){guardaR('ult');return vai('ult')}return lig(-1)}lig(k)}
+async function lig(k){paraG();const ep=epVista;T.i=k;T.aChegar=0;T.ec='lig';guardaR('lig');APP.anda=1;T.pf=0;ecOn();const Y=await ficha(T.r0.f);if(ep!==epVista)return;const ch=T.de+'>'+(k<0?'B':chE(...T.L[k])),candidata=Y?.lig?.[ch];T.ec='lig';T.s=0;T.gps='';T.est='a_localizar';T.fora=0;
+  let alvo=null;
+  if(k>=0){const x=await rotaN(...T.L[k]).catch(()=>null);if(ep!==epVista)return;alvo=x?.s?.p?.[0]||x?.s?.livro?.route?.[0]}
+  else if(!T.vt && Y?.b==='fim' && !Y.B)return fimR();
+  else alvo=T.vt?Y?.A?.p:(Y?.B?.p||candidata?.b);
+  T.alvo=alvo;T.C=T.px=T.g=null;T.dir=0;
+  if(!alvo){
+    T.gps='Falta o destino no telemóvel. Confere as etapas.';return pinta()
+  }
+  // m=0 pode corresponder a duas pontas distintas, até 15 m no PC.
+  const g=T.g=candidata?.m>0 && candidata.pts?.length>=2 &&
+    (!candidata.b || metros(alvo,candidata.b)<60) ? candidata : null;
+  if(g&&k<0)alvo=T.alvo=g.pts.at(-1);   // a chegada pode estar fora da estrada: conta o fim da ligação
+  const confirma=Guia.chegada(alvo,g,Object.values(Y?.lig||{}).map(x=>x?.b));
   if(g){const total=g.m,lv=g.livro||{steps:[{s:0,rel:0,ev:[],alts:[],cap:0},{s:total,rel:0,ev:[],alts:[],cap:0}]};T.C=g.livro?{st:lv.steps,H:RB.casas(lv.steps)}:null;GU=Guia.cria({tipo:'ligacao',pts:g.pts,m:total,livro:lv},{seguinte:k<0?'fim':'especial'});VO2=Voz.cria({guia:GU,fala:falaG(),avisa:()=>{},aoSilencio:()=>{T.est='sem_gps';pintaG()}})}
-  pinta();agoraG(p=>{if(T.ec!=='lig')return;T.gps='';const d=T.alvo?metros([p.lat,p.lon],T.alvo):1e9;if(VO2){const e=VO2.passo(p);T.s=e.s;if(e.estado==='fora_da_rota'&&!T.fora){T.fora=1;T.dir=0;setTimeout(()=>VO2&&T.fora&&!T.dir&&VO2.iniciaRegresso(),2500)}else if(T.fora&&(e.estado==='em_rota'||e.estado==='parado'))T.fora=0;T.est=e.estado;T.px=e.proxima;T.fal=e.distancia;if(e.estado==='aguarda_pronto'||e.estado==='terminado')return chegou()}else T.est='sem_ligacao';
-    if(d<25&&(p.velocidade||0)<2.5)return chegou();pintaG()})}
-function chegou(){paraG();if(T.i<0)return fimR();const[z,d]=T.L[T.i];fala('Chegaste ao início da especial. Pára e carrega em Pronto.',NORMAL);especial(z,d,T.md)}
-function ligE(){lar(`<p class="cen">${T.vt?'Regresso':'Ligação'} para <b>${esc(T.i<0?'a chegada':nE(T.i))}</b></p><div id="gx" class="gx"></div>${esp}<p class="es cen" id="av2"></p><div class="gt"><button id="pz">Pausa</button><button id="et">Etapas</button></div><button class="c" id="ja">Já cheguei</button>`);liga('#pz',pausa);liga('#et',etapas);liga('#ja',chegou);pintaG()}
+  pinta();agoraG(p=>{if(T.ec!=='lig')return;T.gps='';let e=null;if(VO2){e=VO2.passo(p);T.s=e.s;if(e.estado==='fora_da_rota'&&!T.fora){T.fora=1;T.dir=0;const ef=epGPS;setTimeout(()=>{if(ef===epGPS&&VO2&&T.fora&&!T.dir)VO2.iniciaRegresso()},2500)}else if(T.fora&&(e.estado==='em_rota'||e.estado==='parado'))T.fora=0;T.est=e.estado;T.px=e.proxima;T.fal=e.distancia;}else T.est='sem_ligacao';
+    if(confirma(p,e,!!T.dir))return chegou();
+    if(e && (e.estado==='aguarda_pronto'||e.estado==='terminado') || !g){
+      T.est='alvo';
+      T.gps='Confirma a posição e pára no destino. Se necessário usa «Já cheguei».'
+    }
+    pintaG()})}
+function chegou(){if(T.ec!=='lig'||T.aChegar)return;T.aChegar=1;paraG();if(T.i<0)return fimR();const[z,d]=T.L[T.i];fala('Chegaste ao início da especial. Pára e carrega em Pronto.',NORMAL);especial(z,d,T.md)}
+function ligE(){lar(`<p class="cen">${T.vt?'Regresso':'Ligação'} para <b>${esc(T.i<0?'a chegada':nE(T.i))}</b></p><div id="gx" class="gx"></div>${esp}<p class="es cen" id="av2"></p><div class="gt"><button id="pz">Pausa</button><button id="et">Etapas</button></div><button class="c" id="ja">Já cheguei</button>`);liga('#pz',pausa);liga('#et',etapas);if(!T.alvo)q('#ja').disabled=true;else liga('#ja',()=>dois('#ja','Confirmar chegada',chegou));pintaG()}
 function pintaG(){const e=q('#gx');if(!e)return;if(T.ec==='rb')return pintaRB();if(T.ec!=='lig')return;const a=q('#av2'),p=POS&&[POS.lat,POS.lon],g=T.g;a.textContent=T.gps||(T.est==='sem_gps'?'Sem sinal de GPS.':T.est==='a_localizar'||T.est==='incerto'&&!T.s?'À procura do GPS…':'');
+  if(T.est==='alvo'&&p&&T.alvo){
+    const d=metros(p,T.alvo);
+    e.innerHTML=mapaF([T.alvo],p,T.alvo,POS.rumo)+'<div class="rel">'+Math.round(d)+' m</div><p class="cen mut">Em linha recta até ao destino.</p>';return
+  }
   const longe=T.fora||T.est==='sem_ligacao';
   if(longe&&p&&T.alvo){const P=g?g.pts:[T.alvo],dr=metros(p,T.alvo),n=g?perto(P,T.s||0,p):null,dir=!g||T.dir,al=dir?T.alvo:n[1]||T.alvo,d=dir?dr:n[0];
-    e.innerHTML=`<p class="cen es">${g?(dir?'Directo à especial':'Volta à ligação no ponto amarelo'):'Sem ligação calculada: segue a seta'}</p>${mapaF(P,p,al,POS.rumo)}<div class="rel">${L10(d)}</div><p class="cen mut">Em linha recta. ${dir?'':'As indicações recomeçam sozinhas quando lá chegares.'}</p>${g&&T.i>=0?`<div class="pi"><button id="d0" class="${dir?'':'on'}">Voltar à ligação<br>${L10(n[0])}</button><button id="d1" class="${dir?'on':''}">Ir directo à especial<br>${L10(dr)}</button></div>${dir&&g.via.length?'<p class="es cen">Assim saltas o ponto de passagem.</p>':''}`:''}`;liga('#d0',()=>{T.dir=0;VO2&&VO2.iniciaRegresso();pintaG()});liga('#d1',()=>{T.dir=1;pintaG()});return}
+    e.innerHTML=`<p class="cen es">${g?(dir?'Directo à especial':'Volta à ligação no ponto amarelo'):'Sem ligação calculada: segue a seta'}</p>${mapaF(P,p,al,POS.rumo)}<div class="rel">${L10(d)}</div><p class="cen mut">Em linha recta. ${dir?'':'As indicações recomeçam sozinhas quando lá chegares.'}</p>${g&&T.i>=0?`<div class="pi"><button id="d0" class="${dir?'':'on'}">Voltar à ligação<br>${L10(n[0])}</button><button id="d1" class="${dir?'on':''}">Ir directo à especial<br>${L10(dr)}</button></div>${dir&&g.via?.length?'<p class="es cen">Assim saltas o ponto de passagem.</p>':''}`:''}`;liga('#d0',()=>{T.dir=0;VO2&&VO2.iniciaRegresso();pintaG()});liga('#d1',()=>{T.dir=1;pintaG()});return}
   T.dir=0;if(!g||!T.C){e.innerHTML=`<div class="rel">${g?L10(Math.max(0,g.m-T.s)):''}</div><p class="cen mut">${g?'Falta até ao fim da ligação. Ainda não tem roadbook: abre o CoNotes no PC, com Internet.':''}</p>`;return}
   const px=T.px&&!T.px.fim?T.px:null,k=px?px.casa-1:T.C.st.length-1,f=Math.max(0,(px?px.s_m:g.m)-T.s);e.innerHTML=`<div class="kmt"><span>${px?'Daqui a':'Chegada a'}<br><b>${L10(f)}</b></span><span class="dir2">Faltam<br><b>${L10(Math.max(0,g.m-T.s))}</b></span></div><div class="rbk">${T.C.H[k]}</div>${px&&px.rua?`<p class="rua">${esc(px.rua)}</p>`:''}`}
 /* ---------- roadbook ---------- */
 function espera(x){const st=x.s.livro.steps;T.C={st,H:RB.casas(st)};T.nm=x.R.nome[T.d];T.tot=x.s.livro.sum.tot;const ini=x.s.livro.route[0];lar(`<h1>${esc(T.nm)}</h1><p>${T.r0?`Especial ${T.i+1} de ${T.L.length}, em roadbook.`:'Em roadbook.'}</p><p id="gx0">À procura do GPS…</p>${esp}<button class="gd" id="pe">Pronto</button>${T.r0?'<div class="gt"><button id="pz">Pausa</button><button id="et">Etapas</button></div>':'<button class="c" id="vo">Voltar</button>'}`);acorda();ecOn();
-  agoraG(p=>{const e=q('#gx0');if(!e)return;const d=metros([p.lat,p.lon],ini);e.textContent=`GPS ±${Math.round(p.precisao)} m. ${d<40?'Estás na partida.':'Estás a '+L10(d)+' da partida.'}`});
-  liga('#pz',pausa);liga('#et',etapas);liga('#vo',()=>{paraG();vai('rota')});liga('#pe',()=>{paraG();correRB(x)})}
-function correRB(x){T.ec='rb';T.s=0;T.k=1;T.gps='';T.t0=Date.now();T.fora=0;APP.anda=1;preso();GU=Guia.cria({tipo:'roadbook',pts:x.s.livro.route,livro:x.s.livro,m:x.s.livro.sum.tot},{seguinte:'fim'});VO2=Voz.cria({guia:GU,fala:falaG(),avisa:()=>{},aoSilencio:()=>{T.est='sem_gps';pintaG()}});pinta();
+  let testa=Guia.chegada(ini,null),pronta=false;
+  const info=t=>{const e=q('#gx0');if(e)e.textContent=t};
+  agoraG(p=>{
+    const d=metros([p.lat,p.lon],ini);
+    pronta=T.r0?testa(p):Number.isFinite(p.precisao)&&p.precisao>=0&&p.precisao<=15&&d<40;
+    info('GPS ±'+Math.round(p.precisao)+' m. '+(pronta?'Na partida.':d>25?'Partida a '+L10(d)+'.':'Pára na partida e aguarda GPS estável.'))
+  },t=>{testa=Guia.chegada(ini,null);pronta=false;info(t)});
+  liga('#pz',pausa);liga('#et',etapas);liga('#vo',()=>{paraG();sair();vai('rota')});
+  liga('#pe',()=>{
+    if(T.ec!=='rb0'||document.hidden)return;
+    if(!pronta||!POS||!(Date.now()-POS.t<=3000&&POS.t<=Date.now()+500))return info('Pára na partida e aguarda GPS estável.');
+    paraG();correRB(x)
+  })}
+function correRB(x){T.ec='rb';APP.partiu();T.s=0;T.k=1;T.gps='';T.t0=Date.now();T.fora=0;APP.anda=1;preso();GU=Guia.cria({tipo:'roadbook',pts:x.s.livro.route,livro:x.s.livro,m:x.s.livro.sum.tot},{seguinte:'fim'});VO2=Voz.cria({guia:GU,fala:falaG(),avisa:()=>{},aoSilencio:()=>{T.est='sem_gps';pintaG()}});pinta();
   agoraG(p=>{if(T.ec!=='rb')return;T.gps='';const e=VO2.passo(p);T.s=e.s;if(e.estado==='fora_da_rota'&&!T.fora){T.fora=1;apita();fala('Atenção, fora da rota',NORMAL)}else if(T.fora&&e.estado==='em_rota'){T.fora=0;fala('De volta à rota',NORMAL)}T.est=e.estado;const S=T.C.st;let k=S.findIndex(c=>c.s>T.s);T.k=k<0?S.length-1:k;if(e.estado==='terminado')return fimRB();pintaG()})}
 function rbE(){if(!T.C||!GU)return T.r0?lig(T.i):larV();lar(`<div id="gx" class="gx"></div>${esp}<p class="es cen" id="av2"></p><button class="vm c" id="pp">Parar</button>`);liga('#pp',()=>dois('#pp','Outra vez para parar',()=>{paraG();if(T.r0)return vai('parou');APP.anda=0;sair();T={ec:'rota',id:T.z,inv:T.d,md:1};pinta()}));pintaG()}
 function pintaRB(){const f=Math.max(0,T.C.st[T.k].s-T.s),v=nk(T.s/1000);q('#av2').textContent=T.gps||(T.fora?'Fora da rota. As casas voltam sozinhas quando regressares.':T.est==='sem_gps'?'Sem sinal de GPS.':T.est==='a_localizar'?'À procura do GPS…':'');q('#gx').innerHTML=`<div class="kmt"><span>Total<br><b>${v}</b></span><span class="dir2">Faltam<br><b class="fl">${L10(f)}</b></span></div><div class="rbk">${T.C.H[T.k]}</div>${T.C.H[T.k+1]?`<h5>A seguir</h5><div class="rbk sg">${T.C.H.slice(T.k+1,T.k+3).join('')}</div>`:''}`}
-function fimRB(){const t=(Date.now()-T.t0)/1000;paraG();fala('Fim da especial',NORMAL);if(T.r0){T.ts[T.i]=t;T.de=T.z+'/'+T.d;guardaR();return seguinte()}APP.anda=0;sair();T.t=t;T.V=null;vai('fim')}
+function fimRB(){const t=(Date.now()-T.t0)/1000;paraG();fala('Fim da especial',NORMAL);if(T.r0){T.ts[T.i]=t;T.de=T.z+'/'+T.d;return seguinte()}APP.anda=0;sair();T.t=t;T.V=null;vai('fim')}
 /* ---------- gerir o rally ---------- */
 function dois(s,t,f){const b=q(s);if(b.dataset.c)return f();b.dataset.c=1;b.dataset.h=b.innerHTML;b.textContent=t;setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.innerHTML=b.dataset.h}},3000)}
 function pausa(){paraG();largaGPS();cala();T.an=T.ec==='pausa'||T.ec==='etapas'?T.an:T.ec;T.ec='pausa';T.p0=T.p0||Date.now();APP.anda=0;guardaR();sair();pinta()}
@@ -1106,7 +1327,7 @@ const voltaE=()=>{if(T.ea==='pausa'){T.ec='pausa';return pinta()}continua()};
 function etapasE(){lar(`<h1>Etapas</h1><p>Carrega numa para ir já para ela. As que já fizeste podem repetir-se.</p>${T.L.map((x,j)=>`<button data-j="${j}" class="${j===T.i?'ac':T.ts[j]!=null||T.sal[j]?'fe':''}"><span>${j+1}. ${esc(nE(j))}</span><small>${T.ts[j]!=null?'✓ '+mmss(T.ts[j]):T.sal[j]?'saltada':j===T.i?'a seguir':''}</small></button>`).join('')}${esp}${T.i>=0&&T.ts[T.i]==null?`<button class="c" id="sj">Saltar a ${T.i+1}.ª</button>`:''}<button class="c" id="ve">Voltar</button>`);
   qq('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;T.ts[j]=null;T.sal[j]=0;T.p0=0;acorda();lig(j)});liga('#ve',voltaE);liga('#sj',()=>{T.sal[T.i]=1;T.p0=0;acorda();seguinte()})}
 function parouE(){lar(`<h5>Paraste a especial</h5><h1>${esc(nE(T.i))}</h1><p>Esta passagem não conta.</p>${esp}<button class="gd" id="rp">Fazer outra vez</button><button class="c" id="sl">Seguir sem a fazer</button><button class="c" id="pz">Pausa</button>`);liga('#rp',()=>especial(...T.L[T.i],T.md));liga('#sl',()=>{T.sal[T.i]=1;T.de=chE(...T.L[T.i]);seguinte()});liga('#pz',pausa)}
-function ultE(){lar(`<h5>Acabou a última especial</h5><h1>E agora?</h1><p>Já tens no telemóvel as ligações e as notas dos dois caminhos, mesmo sem rede.</p>${esp}<button class="gd men" id="re">Regressar pelo mesmo trajecto</button><button class="c" id="ch">Seguir para a chegada</button><button class="c" id="pz">Pausa</button>`);liga('#re',()=>{T.vt=1;T.L=[...T.L,...[...T.L].reverse().map(([z,d])=>[z,1-d])];seguinte()});liga('#ch',()=>{T.ch=1;lig(-1)});liga('#pz',pausa)}
+function ultE(){lar(`<h5>Acabou a última especial</h5><h1>E agora?</h1><p>Já tens no telemóvel as ligações e as notas dos dois caminhos, mesmo sem rede.</p>${esp}<button class="gd men" id="re">Regressar pelo mesmo trajecto</button><button class="c" id="ch">Seguir para a chegada</button><button class="c" id="pz">Pausa</button>`);liga('#re',()=>{if(T.vt||T.ec!=='ult')return;T.vt=1;T.L=[...T.L,...[...T.L].reverse().map(([z,d])=>[z,1-d])];seguinte()});liga('#ch',()=>{T.ch=1;lig(-1)});liga('#pz',pausa)}
 async function fimR(){paraG();APP.anda=0;const L=T.L.map((_,j)=>[nE(j),T.ts[j],T.sal[j]]);await BD.tira('ral').catch(()=>{});T={ec:'fim',ra:T.r0.n,L};sair();pinta();fala('Fim do rally',NORMAL)}
 function fimE(){const V=T.V;lar(T.ra?`<h1>Fim do rally</h1><p>${esc(T.ra)}</p>${T.L.map((x,i)=>`<div class="ln3"><span>${i+1}. ${esc(x[0])}</span><span>${x[1]!=null?mmss(x[1]):x[2]?'saltada':'por fazer'}</span></div>`).join('')}<p id="fil" class="es"></p>${esp}<button class="az" id="vo">Voltar ao início</button>`:`<p>${esc(nomeS(T.z,T.d))}</p><div class="rel">${mmss(T.t)}</div>${V?`<p class="cen">${V.voz.filter(x=>x.f!=null).length} notas ditas${V.voz.some(x=>x.perdida||x.x)?', '+V.voz.filter(x=>x.perdida||x.x).length+' em falta':''}.</p>`:`<p class="cen mut">${T.rb?'Em roadbook não se compara com o calculado.':'Ensaio, sem GPS. Não segue para o PC.'}</p>`}<p id="fil" class="es"></p>${V?'<p class="mut cen">Vê no PC, em «Voltas», as velocidades e os sítios onde ganhaste ou perdeste.</p>':''}${esp}<button class="gd men" id="iv">Fazer no sentido inverso</button><button class="c" id="vo">Voltar ao início</button>`);liga('#vo',larV);
   /* 31/12/2026 (Valter): acabada a especial, já se está na partida do outro sentido */
@@ -1118,7 +1339,7 @@ const inteiro=()=>{if(!SEG||document.fullscreenElement||matchMedia('(display-mod
 (async()=>{qq('[data-p]').forEach(b=>b.onclick=()=>piso(b.dataset.p));const h=location.hash.slice(1);SEG=await BD.le('segredo').catch(()=>'')||'';
   if(/^[A-Za-z0-9_-]{43}$/.test(h)){history.replaceState(null,'',location.pathname+location.search);if(h!==SEG){SEG=h;await BD.poe('segredo',h);await BD.tira('indice')}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
   I=await BD.le('indice').catch(()=>null)||null;SY.quando=I?le('c1-quando',0):0;FILA=(await BD.nomes().catch(()=>[])).filter(n=>/^v[a-z0-9]{4,20}$/.test(n));
-  const c=le('c1-curso',null);if(c&&c.fix&&c.fix.length>20&&c.modo==='gps'&&I&&rota(c.z)){c.fim=c.ini+c.fix.at(-1)[0];c.ok=false;try{const x=await rotaN(c.z,c.sd);await poeVolta({v:c,r:{n:c.rota,f:x.s.n,tot:x.s.tot,p:x.s.p,vps:x.s.vps,evs:x.s.evs,vp:x.s.vps.s,ev:x.s.evs.s,tk:x.s.tk}})}catch(e){}}try{localStorage.removeItem('c1-curso')}catch(e){}
+  for(const kk of['c1-pend','c1-curso']){const c=le(kk,null);let feita=1;if(c&&c.fix&&c.fix.length>20&&c.modo==='gps'&&I&&rota(c.z)){if(kk==='c1-curso'){c.fim=c.ini+c.fix.at(-1)[0];c.ok=false}try{const x=await rotaN(c.z,c.sd);feita=await poeVolta({v:c,r:{n:c.rota,f:x.s.n,tot:x.s.tot,p:x.s.p,vps:x.s.vps,evs:x.s.evs,vp:x.s.vps.s,ev:x.s.evs.s,tk:x.s.tk}})}catch(e){feita=0}}if(feita)tiraL(kk)}   // a cópia só sai depois de a volta estar guardada
   history.pushState(1,'');await larV()})();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window._app={get T(){return T},get I(){return I},get SY(){return SY},get FILA(){return FILA},sinc:()=>jaS(0),get GU(){return GU}}})();
