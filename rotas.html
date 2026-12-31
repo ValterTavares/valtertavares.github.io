@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rotas · Roadbook</title><link rel="icon" href="icon-192.png">
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rotas · CoNotes</title><link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;min-width:0}body{margin:0;background:#05080D;color:#F8FAFC;font:16px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;padding:8px 0 40px}
 main{max-width:1100px;margin:auto;padding:0 20px}h1{font-size:28px;margin:18px 0 2px}h2{font-size:24px;margin:0 0 6px}h3{font-size:18px;margin:26px 0 4px}.mut,small{color:#9AA9BC}
@@ -12,7 +12,7 @@ a,button{font:600 15px/1.2 inherit;font-family:inherit;color:#F8FAFC;background:
 #ges{margin-top:34px;border-top:1px solid #203855;padding-top:14px;font-size:14px}#gp{display:none;max-width:640px;margin-top:10px}#gp.on{display:block}#gp ol{padding-left:20px;margin:8px 0;color:#C9D3E0}#gp li{margin:4px 0}
 input{font:inherit;color:#F8FAFC;background:#0B2136;border:1px solid #203855;border-radius:8px;min-height:40px;padding:6px 10px;width:100%}
 </style></head><body>
-<main><h1>Rotas</h1><p class="mut" style="margin:0">No telemóvel, a app do co-piloto é <a href="./" style="min-height:0;padding:2px 8px;font-size:14px">valtertavares.github.io</a></p>
+<main><h1>Rotas</h1><p class="mut" style="margin:0">No telemóvel, a app é <a href="./" style="min-height:0;padding:2px 8px;font-size:14px">valtertavares.github.io</a></p>
 <div id="msg" role="status"></div>
 <div id="gr"></div>
 <div id="az" hidden><h3>Arquivadas</h3><p class="mut" style="margin:0">Saíram do endereço público e do telemóvel. «Repor» trá-las de volta como estavam.</p><div id="ar"></div></div>
@@ -37,7 +37,7 @@ function desenha(){M.rotas.sort((a,b)=>a.n%100-b.n%100||a.n-b.n);const A=M.rotas
 <p class="tp"><span>Seco <b>${c.t[0]}</b></span><span>Húmido <b>${c.t[1]}</b></span><span>Molhado <b>${c.t[2]}</b></span><small>tempos da simulação</small></p>
 <div class="ac"><a class="pri" href="ver-rota${c.n}-seco.html">👁 Visualizar</a>${c.pdf?`<a href="cadernos/caderno-rota${c.n}.pdf" target="_blank">📒 Caderno A4 (PDF)</a>`:''}</div>
 <div class="ac g"><a href="gpx/rota${c.n}-desenho.gpx" download="${esc(c.nome)} desenho.gpx" title="O percurso que desenhaste. Reabre, com os pontos editáveis, na página de desenhar.">⬇ GPX do desenho</a><a href="gpx/rota${c.n}-trajectoria.gpx" download="${esc(c.nome)} trajectoria.gpx" title="A linha que o carro faz na simulação. Para outras aplicações ou GPS.">⬇ GPX da trajectória</a>${chave?`<button class="per" data-arq="${c.n}" title="Tira esta rota do endereço público e do telemóvel. Pode ser reposta.">Arquivar</button>`:''}</div></article>`).join('')+
- `<article class="rt nova"><h2>Nova rota</h2><ol><li>Desenha o percurso na página de desenhar.</li><li>Carrega em «Guardar GPX».</li><li>Envia o ficheiro no chat do Roadbook: o motor calcula estrada, trajectória e notas, e a rota aparece aqui.</li></ol><div class="ac"><a class="pri" href="desenhar-troco-v8.html">✏ Desenhar uma rota</a></div><p class="mut" style="margin:10px 0 0;font-size:14px">Para mudar o percurso de uma rota, descarrega o «GPX do desenho», abre-o na página de desenhar com «Abrir GPX…» e envia o novo.</p></article>`;
+ `<article class="rt nova"><h2>Nova rota</h2><ol><li>Desenha o percurso na página de desenhar.</li><li>Carrega em «Guardar GPX».</li><li>Envia o ficheiro no chat do CoNotes: o motor calcula estrada, trajectória e notas, e a rota aparece aqui.</li></ol><div class="ac"><a class="pri" href="desenhar-troco-v8.html">✏ Desenhar uma rota</a></div><p class="mut" style="margin:10px 0 0;font-size:14px">Para mudar o percurso de uma rota, descarrega o «GPX do desenho», abre-o na página de desenhar com «Abrir GPX…» e envia o novo.</p></article>`;
  $('az').hidden=!(chave&&Z.length);$('ar').innerHTML=Z.map(c=>`<article class="rt arq" id="z${c.n}"><h2>${esc(c.nome)}</h2><p class="nums"><b>${c.km} km</b><span>${c.notas} notas</span><span>arquivada${c.quando?' a '+c.quando.split('-').reverse().join('/'):''}</span></p><div class="ac g"><button data-rep="${c.n}" class="pri" style="box-shadow:none;font-weight:600">Repor</button></div></article>`).join('');
  document.querySelectorAll('[data-arq]').forEach(b=>duplo(b,()=>muda(+b.dataset.arq,true)));document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>muda(+b.dataset.rep,false))}
 // arquivar pede dois toques; passados 4 s volta ao normal
@@ -54,7 +54,7 @@ async function muda(n,arq){if(ocupado)return;ocupado=true;let fase='ler';documen
   fase='ficheiros';const t=await gh('POST','/git/trees',{base_tree:c.tree.sha,tree}),k=await gh('POST','/git/commits',{message:(arq?'Arquiva a ':'Repõe a ')+r.nome+' (página Rotas)',tree:t.sha,parents:[head]});
   fase='gravar';await gh('PATCH','/git/refs/heads/main',{sha:k.sha});M=MM;
   diz(`${r.nome} ${arq?'arquivada':'reposta'}. O endereço público e o telemóvel actualizam dentro de 2 a 5 minutos${arq?'':'; até lá as ligações desta rota podem dar «não encontrado»'}.`)}
- catch(e){diz(e.status===401||e.status===403?'O GitHub recusou a chave (expirou, foi apagada ou não tem «Contents: Read and write» neste repositório). Nada foi alterado.':e.status===422&&!arq&&fase==='ficheiros'?'Não consegui repor sozinho: os ficheiros guardados já não existem no GitHub. Pede no chat do Roadbook, que o motor volta a gerá-los. Nada foi alterado.':e.status===409||e.status===422?'O repositório mudou entretanto. Tenta outra vez. Nada foi alterado.':'Não consegui: '+e.message+'. Nada foi alterado.',1)}
+ catch(e){diz(e.status===401||e.status===403?'O GitHub recusou a chave (expirou, foi apagada ou não tem «Contents: Read and write» neste repositório). Nada foi alterado.':e.status===422&&!arq&&fase==='ficheiros'?'Não consegui repor sozinho: os ficheiros guardados já não existem no GitHub. Pede no chat do CoNotes, que o motor volta a gerá-los. Nada foi alterado.':e.status===409||e.status===422?'O repositório mudou entretanto. Tenta outra vez. Nada foi alterado.':'Não consegui: '+e.message+'. Nada foi alterado.',1)}
  ocupado=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);desenha()}
 // gestão: chave
 function gestao(){$('gst').textContent=chave?'Há uma chave guardada neste navegador. Os botões «Arquivar» estão em cada rota.':'Sem chave: a página só mostra as rotas.';$('gx').hidden=!chave}

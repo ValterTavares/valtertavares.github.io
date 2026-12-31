@@ -197,7 +197,7 @@ document.getElementById('bGpx').onclick=()=>{const T=todos(),n=st.nome||'troco';
  a.download=(n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]/g,'').trim()||'troco')+'.gpx';a.click();msg('GPX guardado')};
 document.getElementById('bPrep').onclick=()=>{if(st.wp.length<2){msg('Desenha primeiro o troço');return}
  const T=todos(),km=(len(T)/1000).toFixed(2).replace('.',',');
- pop(`<h3>Preparar troço${st.nome?' «'+esc(st.nome)+'»':''} · ${km} km</h3><small><b>Hoje:</b> carrega em «Guardar GPX» e envia o ficheiro no chat do Roadbook; a rota aparece depois na página «Rotas». O que se segue é o que a futura app de PC fará sozinha:</small>
+ pop(`<h3>Preparar troço${st.nome?' «'+esc(st.nome)+'»':''} · ${km} km</h3><small><b>Hoje:</b> carrega em «Guardar GPX» e envia o ficheiro no chat do CoNotes; a rota aparece depois na página «Rotas». O que se segue é o que a futura app de PC fará sozinha:</small>
  <div class="it">1. Descarrega o LiDAR só do corredor do troço (pedido o teu login na DGT uma vez)</div>
  <div class="it">2. Busca a ortofoto 2025 do corredor pelo serviço público da DGT (sem login)</div>
  <div class="it">3. Calcula bermas, relevo, linha de corrida, velocidades e notas</div>
