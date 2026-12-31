@@ -1098,8 +1098,10 @@ $('preto').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rev
 $('and').addEventListener('pointerdown',()=>{if(M)acende()});
 $('and').addEventListener('click',e=>{
   if(!$('preto').hidden||!$('cd').hidden||performance.now()<protegerAte){
-    e.stopImmediatePropagation();e.preventDefault();
+    e.stopImmediatePropagation();e.preventDefault();return;
   }
+  // 31/12/2026 (Valter): um toque acende, outro volta a apagar. Os botões continuam a ser botões
+  if(M&&!e.target.closest('button'))escurece();
 },true);
 // Retroceder no preto só mostra a nota. Não arma a saída por baixo do ecrã.
 const preso=()=>{try{history.pushState({cp:1},'')}catch(e){}};
@@ -1333,13 +1335,16 @@ function fimE(){const V=T.V;lar(T.ra?`<h1>Fim do rally</h1><p>${esc(T.ra)}</p>${
   /* 31/12/2026 (Valter): acabada a especial, já se está na partida do outro sentido */
   liga('#iv',()=>{const{z,rb,guardado}=T,d=1-T.d;T={ec:'fim',id:z,inv:d,md:rb,ens:!V&&!rb?1:0,guardado};acorda();especial(z,d,rb)})}
 let td=0;const diz=t=>{const e=q('#to');e.textContent=t;e.hidden=false;clearTimeout(td);td=setTimeout(()=>e.hidden=true,4500)};
-/* aberta no Chrome, sem ser pelo ícone: ao primeiro toque passa a ecrã inteiro, e volta a ele no toque seguinte se saíres */
-const inteiro=()=>{if(!SEG||document.fullscreenElement||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)return;try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch(()=>{})}catch(e){}};document.addEventListener('click',inteiro,true);
+/* aberta no Chrome ou pelo ícone (31/12/2026: pelo ícone ficava a barra do telemóvel): ao primeiro toque passa a ecrã inteiro, e volta a ele no toque seguinte se saíres */
+const inteiro=()=>{if(!SEG||document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches)return;try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch(()=>{})}catch(e){}};document.addEventListener('click',inteiro,true);
 /* ---------- arranque ---------- */
 (async()=>{qq('[data-p]').forEach(b=>b.onclick=()=>piso(b.dataset.p));const h=location.hash.slice(1);SEG=await BD.le('segredo').catch(()=>'')||'';
   if(/^[A-Za-z0-9_-]{43}$/.test(h)){history.replaceState(null,'',location.pathname+location.search);if(h!==SEG){SEG=h;await BD.poe('segredo',h);await BD.tira('indice')}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
   I=await BD.le('indice').catch(()=>null)||null;SY.quando=I?le('c1-quando',0):0;FILA=(await BD.nomes().catch(()=>[])).filter(n=>/^v[a-z0-9]{4,20}$/.test(n));
   for(const kk of['c1-pend','c1-curso']){const c=le(kk,null);let feita=1;if(c&&c.fix&&c.fix.length>20&&c.modo==='gps'&&I&&rota(c.z)){if(kk==='c1-curso'){c.fim=c.ini+c.fix.at(-1)[0];c.ok=false}try{const x=await rotaN(c.z,c.sd);feita=await poeVolta({v:c,r:{n:c.rota,f:x.s.n,tot:x.s.tot,p:x.s.p,vps:x.s.vps,evs:x.s.evs,vp:x.s.vps.s,ev:x.s.evs.s,tk:x.s.tk}})}catch(e){feita=0}}if(feita)tiraL(kk)}   // a cópia só sai depois de a volta estar guardada
   history.pushState(1,'');await larV()})();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* versão nova: entra sozinha, mas só com a app na lista de rotas, nunca a meio de uma volta ou de um rally */
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker;let RG=null,tinha=!!sw.controller;const livre=()=>T.ec==='lista'&&SEG&&!SY.a,troca=()=>{if(RG&&RG.waiting&&sw.controller&&livre())RG.waiting.postMessage('ja')};
+  sw.addEventListener('controllerchange',()=>{if(tinha&&livre())location.reload();tinha=true});
+  sw.register('sw.js').then(r=>{RG=r;setInterval(troca,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}
 window._app={get T(){return T},get I(){return I},get SY(){return SY},get FILA(){return FILA},sinc:()=>jaS(0),get GU(){return GU}}})();

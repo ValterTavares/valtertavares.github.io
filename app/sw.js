@@ -1,5 +1,6 @@
-// CoNotes no telemóvel: a app inteira fica guardada. A versão nova só entra na abertura seguinte, para nunca mudar a meio de uma volta.
-const PRE='conotes-app-',VER=PRE+'887cf7bb8e12',FS=["app.css", "app.js", "barlow-condensed-latin-600-normal.woff2", "barlow-condensed-latin-800-normal.woff2", "barlow-latin-400-normal.woff2", "barlow-latin-600-normal.woff2", "icon-192.png", "icon-512.png", "icon-mascara.png", "index.html", "manifest.webmanifest", "simbolo.svg"];
+// CoNotes no telemóvel: a app inteira fica guardada. A versão nova só entra quando a app o pede, na lista de rotas, para nunca mudar a meio de uma volta.
+const PRE='conotes-app-',VER=PRE+'dd55fcd39c18',FS=["app.css", "app.js", "barlow-condensed-latin-600-normal.woff2", "barlow-condensed-latin-800-normal.woff2", "barlow-latin-400-normal.woff2", "barlow-latin-600-normal.woff2", "icon-192.png", "icon-512.png", "icon-mascara.png", "index.html", "manifest.webmanifest", "simbolo.svg"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VER).then(c=>c.addAll(FS.map(f=>new Request(f,{cache:'reload'}))))));
+self.addEventListener('message',e=>{if(e.data==='ja')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(PRE)&&x!==VER).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),b=new URL('./',self.registration.scope);if(e.request.method!=='GET'||u.origin!==b.origin||!u.pathname.startsWith(b.pathname))return;const f=u.pathname.slice(b.pathname.length)||'index.html';if(!FS.includes(f))return;e.respondWith(caches.open(VER).then(c=>c.match(f)).then(r=>r||fetch(e.request)))});
