@@ -58,3 +58,5 @@ button{font:600 20px/1.15 Barlow,system-ui,sans-serif;color:var(--ink);backgroun
 #preto{position:fixed;inset:0;background:#000;z-index:8}#to{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));background:#f4f4f0;color:#0b0c0d;border-radius:12px;padding:14px 18px;font-weight:600;z-index:12;text-align:center}
 @media(orientation:landscape) and (max-height:620px){#lar{max-width:none}.rel{font-size:60px;margin:6px 0}.mf{width:46dvh}}
 #bpr.pri:not(.nao){background:#38d27a;color:#07140c;border-color:#38d27a}
+
+#pro #bpr.inv{font-size:34px;opacity:1;background:#38d27a;color:#07140c}
