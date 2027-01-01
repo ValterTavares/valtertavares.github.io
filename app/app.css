@@ -759,8 +759,9 @@ button{font:600 20px/1.15 Barlow,system-ui,sans-serif;color:var(--ink);backgroun
  #lar:has(#pp) h5{grid-column:2;grid-row:1;margin:0}
  #lar:has(#pp) .kmt{grid-column:1;grid-row:1}
  #lar:has(#pp) .rbk:not(.sg){grid-column:1;grid-row:2;align-self:start}
- #lar:has(#ja){display:grid;grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:auto 1fr auto auto}
- #lar:has(#ja)>#gx{grid-column:1;grid-row:1/5}
+ #lar:has(#ja){display:grid;grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:auto auto 1fr auto auto}
+ #lar:has(#ja)>#gx{grid-column:1;grid-row:1/6}
+ #lar:has(#ja)>#hr{display:block}
  #lar:has(#ja)>:is(p,.gt,#ja){grid-column:2}
  #lar:has(#ja)>#av2{display:block}
 }
@@ -773,3 +774,10 @@ button{font:600 20px/1.15 Barlow,system-ui,sans-serif;color:var(--ink);backgroun
 .v-r{background:#10161d}.v-r .rbk{--u:1.1}.v-r .rbk .box{grid-template-columns:74px 102px minmax(0,1fr)}.v-r .mut{padding:0 12px 12px}
 .v-m{overflow:hidden}#mpv{position:absolute;inset:0;background:#1a2128;z-index:0}#mpa{position:absolute;left:8px;right:8px;top:8px;z-index:2;background:#0b0c0dd9;border-radius:10px;padding:8px 12px;text-align:center}#lar #eu{position:absolute;right:10px;bottom:28px;z-index:2;width:auto;min-height:52px;background:#0b0c0de6}
 .leaflet-container{font:12px Barlow,sans-serif}.mk b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 15px/1 Barlow,sans-serif;padding:6px 9px;border-radius:14px;background:#fff;color:#0b0c0d;box-shadow:0 0 0 2px #0b0c0d}.mk.pt b{background:#38d27a}.mk.ch b{background:#0b0c0d;color:#fff;box-shadow:0 0 0 2px #fff}.mk.es1 b{background:#FFB20E}.mk.aq b{background:#ff7066;font-size:17px;z-index:5}
+/* horário do rally */
+#lar .hor{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px;font-size:19px}.hor li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:baseline;padding:5px 0}.hor li>b{font:800 24px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.hor small{color:var(--mut);font-size:16px;margin-left:8px;white-space:nowrap}
+#lar .hor .lg{display:block;color:var(--mut);font-size:16px;padding:0 0 0 14px;margin-left:58px;border-left:3px solid #0B8DFF}#hr:empty{display:none}#hr b{color:var(--ink)}#hr b.ok{color:#6fe3a0}#hr b.es{color:#FFC876}
+/* aberta no Chrome: a mensagem dele fica uns segundos em baixo. Os botões ficam acima dela. */
+@media(orientation:portrait){.sep:fullscreen #lar:has(>.gd){padding-bottom:132px}}
+#lar .inst{border:2px solid #0B8DFF;border-radius:14px;padding:14px;display:grid;gap:10px}.inst b{font:800 24px/1.1 "Barlow Condensed",sans-serif}#lar .inst p{font-size:17px;color:var(--mut)}
+html:not(.sep) #lar>#pr.gd{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #0b0c0d}
