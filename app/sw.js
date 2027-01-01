@@ -1,5 +1,5 @@
 // CoNotes no telemóvel: a app inteira fica guardada. A versão nova só entra quando a app o pede, na lista de rotas, para nunca mudar a meio de uma volta.
-const PRE='conotes-app-',VER=PRE+'f2938ebf3f6a',FS=["app.css", "app.js", "barlow-condensed-latin-600-normal.woff2", "barlow-condensed-latin-800-normal.woff2", "barlow-latin-400-normal.woff2", "barlow-latin-600-normal.woff2", "icon-192.png", "icon-512.png", "icon-mascara.png", "index.html", "leaflet.js", "manifest.webmanifest", "simbolo.svg"];
+const PRE='conotes-app-',VER=PRE+'d8a5e8d54133',FS=["app.css", "app.js", "barlow-condensed-latin-600-normal.woff2", "barlow-condensed-latin-800-normal.woff2", "barlow-latin-400-normal.woff2", "barlow-latin-600-normal.woff2", "icon-192.png", "icon-512.png", "icon-mascara.png", "index.html", "leaflet.js", "manifest.webmanifest", "simbolo.svg"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VER).then(c=>c.addAll(FS.map(f=>new Request(f,{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data==='ja')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(PRE)&&x!==VER).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
