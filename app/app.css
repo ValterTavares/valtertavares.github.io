@@ -780,4 +780,13 @@ button{font:600 20px/1.15 Barlow,system-ui,sans-serif;color:var(--ink);backgroun
 /* aberta no Chrome: a mensagem dele fica uns segundos em baixo. Os botões ficam acima dela. */
 @media(orientation:portrait){.sep:fullscreen #lar:has(>.gd){padding-bottom:132px}}
 #lar .inst{border:2px solid #0B8DFF;border-radius:14px;padding:14px;display:grid;gap:10px}.inst b{font:800 24px/1.1 "Barlow Condensed",sans-serif}#lar .inst p{font-size:17px;color:var(--mut)}
-html:not(.sep) #lar>#pr.gd{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #0b0c0d}
+html:not(.sep) #lar:not(.rally)>#pr.gd{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #0b0c0d}
+
+/* No rally só a ficha se desloca. Os botões ocupam uma linha própria. */
+#lar.rally{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#lar.rally>.ficha{grid-column:1/-1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto;overflow-wrap:anywhere}
+#lar.rally>.ficha>*{flex:none}
+#lar.rally>#pr{text-align:center}
+
+/* a rota passa aqui mais do que uma vez: escolher a passagem */
+#gp3:has(button){display:grid;gap:10px}#gp3 button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:64px;text-align:left}#gp3 button small{opacity:.8}#gp3 button.on{background:#F4F5EF;color:#0b0c0d;border-color:#F4F5EF}
